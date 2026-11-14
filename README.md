@@ -6,7 +6,20 @@ calendar and bookings in one place.
 
 ## Status
 
-**Milestone 2 — Accounts and onboarding** (this build)
+**Milestone 3 — Technician application** (this build)
+
+- Pro profile editor: photo, specialty, bio, school, social links, profile link
+- Services with prices (fixed, starting-at, after consultation), lengths, clean-up time, deposits and add-ons;
+  pause or remove without losing booking history
+- Portfolio uploads (photos are resized in the browser first) with "price for this set"
+- Service areas with an optional private address that stays hidden until a booking is confirmed
+- Weekly hours with several blocks per day, minimum notice, booking window and gap between clients
+- Optional license or certificate with a private document; shown as self-reported until an admin verifies it
+- Six-step checklist and Submit for review; status and admin notes on the dashboard
+- Public profile page (`/t/<name>`), with a private preview before approval
+- Admin queue and review page: open private documents, verify licenses, approve, ask for changes, suspend
+
+**Milestone 2 — Accounts and onboarding**
 
 - Sign-up with role choice, age and terms confirmations; email verification; log in; password reset;
   Google/Apple sign-in ready to switch on
@@ -14,14 +27,15 @@ calendar and bookings in one place.
   that don't apply to the person's roles
 - One account, two sides: switch between customer and Pro without logging out; add the other role later
 - Student Verified from a confirmed college email; account deletion that keeps other people's records intact
-- Signed-out visitors are sent to log in for account pages; the admin area is hidden from non-admins
 
 **Milestone 1 — Foundations**: monorepo, full Phase 1 schema with RLS and triggers, design system, app shells.
 
-Tests: 21 unit tests, 69 database rule tests, and a 17-step browser run-through of sign-up → email link →
-onboarding → role switching → password reset → account deletion against a real Supabase Auth server.
+Tests: 27 unit tests and 101 database rule tests. Every milestone is also run end to end in a real browser
+against Supabase Auth, PostgREST and a storage stand-in that enforces the storage policies: 17 steps for
+accounts, 18 for the technician application (sign-up → every checklist step with real uploads → submit →
+admin verifies the license and approves → public profile).
 
-Next: milestone 3 — the technician application (profile, services, portfolio uploads, submit for review).
+Next: milestone 4 — admin essentials (user search, suspend/restore, reports queue, settings, audit log).
 
 ## Quick start
 

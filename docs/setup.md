@@ -10,7 +10,7 @@ Google (for Google sign-in) and a geocoder. Only Supabase is needed to start.
 corepack enable          # gives you pnpm
 pnpm install
 pnpm test                # unit tests for booking rules and price math
-pnpm db:test             # applies every migration to a throwaway Postgres and runs 69 rule tests
+pnpm db:test             # applies every migration to a throwaway Postgres and runs 101 rule tests
 pnpm dev                 # http://localhost:3000
 ```
 
@@ -29,6 +29,8 @@ Without Supabase keys the public pages render, but sign-up and every account pag
    npx supabase link --project-ref <your-project-ref>
    npx supabase db push          # runs supabase/migrations in order
    ```
+   The migrations also create the three storage buckets (`avatars`, `portfolio`, `credentials`)
+   and their access rules — check they appear under **Storage**.
 4. Load reference data: open **SQL Editor**, paste `supabase/seed.sql`, run it. This adds
    Cal Poly, the six categories, the three cancellation policies and platform settings
    ($5/month subscription, enforcement off).
@@ -83,7 +85,10 @@ Admins can't be created from the app, by design.
 | Technicians edit only their own listings | RLS policies in `0700_rls.sql` |
 | Only admins approve technicians, always audit-logged | `admin_set_technician_status()` |
 | Free trial once per person, starting at approval | `trial_grants` + `after_technician_status_change` |
-| Licenses optional and self-reported unless an admin verifies | `guard_credential` trigger |
+| Licenses optional and self-reported unless an admin verifies | `guard_credential` trigger, `admin_review_credential()` |
+| Technicians submit only a complete application | `application_checklist()` + `submit_technician_application()` |
+| Weekly hours never overlap | `availability_rules_no_overlap` exclusion constraint |
+| Files only in your own folder; license documents private to you and staff | storage policies in `1100_storage.sql` |
 | Exact addresses only for confirmed bookings | `private_addresses` RLS |
 | Anonymous reviewers never exposed | `public_reviews` view; base table is private |
 | Sign-up can only grant customer/technician roles | `handle_new_auth_user` + `private.grant_self_roles` |

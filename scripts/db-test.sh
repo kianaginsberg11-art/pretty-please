@@ -31,6 +31,7 @@ PSQL=(psql -X -q -v ON_ERROR_STOP=1 -h "$WORK" -p "$PORT" -U postgres -d postgre
 
 echo "→ Supabase stand-in"
 "${PSQL[@]}" -f "$ROOT/supabase/tests/00_supabase_stub.sql"
+"${PSQL[@]}" -f "$ROOT/supabase/tests/00b_storage_stub.sql"
 
 for f in "$ROOT"/supabase/migrations/*.sql; do
   echo "→ $(basename "$f")"
