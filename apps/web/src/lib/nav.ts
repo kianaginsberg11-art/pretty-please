@@ -40,6 +40,11 @@ export const NAV_BY_ROLE: Record<ActiveRole, readonly NavItem[]> = {
   technician: TECHNICIAN_NAV,
 };
 
+export const PROFILE_BY_ROLE: Record<ActiveRole, string> = {
+  customer: "/profile",
+  technician: "/pro/profile",
+};
+
 export const HOME_BY_ROLE: Record<ActiveRole, string> = {
   customer: "/explore",
   technician: "/pro",

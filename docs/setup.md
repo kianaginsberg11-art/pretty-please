@@ -10,15 +10,14 @@ Google (for Google sign-in) and a geocoder. Only Supabase is needed to start.
 corepack enable          # gives you pnpm
 pnpm install
 pnpm test                # unit tests for booking rules and price math
-pnpm db:test             # applies every migration to a throwaway Postgres and runs 52 rule tests
+pnpm db:test             # applies every migration to a throwaway Postgres and runs 69 rule tests
 pnpm dev                 # http://localhost:3000
 ```
 
 `pnpm db:test` needs Postgres 15+ server binaries installed (`brew install postgresql@16`
 on a Mac, `apt install postgresql-16` on Linux). It never touches Supabase.
 
-The app runs without Supabase keys for now: pages render with empty states.
-From milestone 2 (accounts) the keys are required.
+Without Supabase keys the public pages render, but sign-up and every account page need them.
 
 ## 2. Create the Supabase project
 
@@ -33,9 +32,13 @@ From milestone 2 (accounts) the keys are required.
 4. Load reference data: open **SQL Editor**, paste `supabase/seed.sql`, run it. This adds
    Cal Poly, the six categories, the three cancellation policies and platform settings
    ($5/month subscription, enforcement off).
-5. **Authentication → Providers → Email:** turn on *Confirm email*.
-6. **Authentication → URL Configuration:** Site URL `http://localhost:3000` for now; add your
-   production URL and `https://*-<team>.vercel.app/**` for preview deploys.
+5. **Authentication → Providers → Email:** turn on *Confirm email*. People can't log in, message or
+   book until they click the link.
+6. **Authentication → URL Configuration:** Site URL `http://localhost:3000` for now. Under
+   *Redirect URLs* add `http://localhost:3000/auth/callback`, your production
+   `https://<domain>/auth/callback`, and `https://*-<team>.vercel.app/**` for preview deploys.
+   Email links and Google/Apple sign-in all return through `/auth/callback`.
+   The default email templates work as they are.
 7. **Project Settings → API:** copy the URL, `anon` key and `service_role` key into
    `apps/web/.env.local` (start from `.env.example` at the repo root).
 
@@ -44,7 +47,7 @@ From milestone 2 (accounts) the keys are required.
 
 ## 3. Make yourself an admin
 
-After you sign up in the app (milestone 2), run this once in the SQL Editor with your email:
+After you sign up in the app, run this once in the SQL Editor with your email:
 
 ```sql
 insert into public.user_roles (user_id, role)
@@ -63,8 +66,9 @@ Admins can't be created from the app, by design.
 
 | When | Service | What to do |
 | --- | --- | --- |
-| Milestone 2 | Google sign-in | Google Cloud → OAuth client (web). Paste the client ID/secret into Supabase → Auth → Providers → Google. |
-| Milestone 2 | Apple sign-in | Needs an Apple Developer membership. Supabase → Auth → Providers → Apple. |
+| Any time | Google sign-in | Google Cloud → OAuth client (web), redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`. Paste the client ID/secret into Supabase → Auth → Providers → Google, then set `NEXT_PUBLIC_AUTH_PROVIDERS=google`. |
+| Any time | Apple sign-in | Needs an Apple Developer membership. Supabase → Auth → Providers → Apple, then add `apple` to `NEXT_PUBLIC_AUTH_PROVIDERS`. |
+| Before launch | Custom email sender | Supabase's built-in email is rate-limited and for testing only. Add your SMTP (Resend/Postmark) under Auth → SMTP Settings so confirmation and reset emails come from your domain. |
 | Milestone 6 | Geocoding | Mapbox or Google Places key, restricted to your domains → `GEOCODING_API_KEY`. |
 | Milestone 11 | Email | Resend or Postmark. Verify your sending domain (SPF + DKIM) → `EMAIL_API_KEY`, `EMAIL_FROM`. |
 | Phase 2 | Stripe | Connect (Express) + Billing. Webhook to `/api/stripe/webhook` → `STRIPE_*` vars. |
@@ -82,3 +86,7 @@ Admins can't be created from the app, by design.
 | Licenses optional and self-reported unless an admin verifies | `guard_credential` trigger |
 | Exact addresses only for confirmed bookings | `private_addresses` RLS |
 | Anonymous reviewers never exposed | `public_reviews` view; base table is private |
+| Sign-up can only grant customer/technician roles | `handle_new_auth_user` + `private.grant_self_roles` |
+| You can only switch into a role you hold | `protect_user_columns` trigger |
+| Student Verified = confirmed email on the college's domain | `private.sync_student_verification` |
+| Age and terms confirmations can't be withdrawn | `protect_user_columns` trigger |

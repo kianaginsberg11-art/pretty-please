@@ -1,11 +1,15 @@
+import { notFound } from "next/navigation";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { requireViewer } from "@/lib/auth";
 import { Wordmark } from "@/components/ui/wordmark";
 
 export const metadata = { title: { default: "Admin", template: "%s · Admin · Pretty Please" } };
 
-// TODO(milestone 4): server-side admin role check (redirect non-admins). Until then
-// these pages show no data, and every admin action is already enforced in SQL.
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+// Non-admins get a 404 so the admin area isn't advertised. Every admin action is
+// also checked again in the database.
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const viewer = await requireViewer("/admin");
+  if (!viewer.roles.includes("admin")) notFound();
   return (
     <div className="min-h-dvh">
       <header className="border-b border-line bg-surface">

@@ -6,15 +6,22 @@ calendar and bookings in one place.
 
 ## Status
 
-**Milestone 1 — Foundations** (this build)
+**Milestone 2 — Accounts and onboarding** (this build)
 
-- Monorepo: `apps/web` (Next.js 16, TypeScript, Tailwind 4), `packages/core` (shared rules), `packages/ui-tokens`
-- Full Phase 1 database schema with row-level security, rule-enforcing triggers and seed data
-- Design tokens and UI primitives; welcome screen, role picker, customer and technician shells
-  with five-tab mobile navigation, admin layout, legal drafts
-- 17 unit tests, 52 database rule tests, CI for both
+- Sign-up with role choice, age and terms confirmations; email verification; log in; password reset;
+  Google/Apple sign-in ready to switch on
+- Onboarding: college community → customer preferences → start a Pro application, skipping steps
+  that don't apply to the person's roles
+- One account, two sides: switch between customer and Pro without logging out; add the other role later
+- Student Verified from a confirmed college email; account deletion that keeps other people's records intact
+- Signed-out visitors are sent to log in for account pages; the admin area is hidden from non-admins
 
-Next: milestone 2 — sign-up, email verification, onboarding and role switching.
+**Milestone 1 — Foundations**: monorepo, full Phase 1 schema with RLS and triggers, design system, app shells.
+
+Tests: 21 unit tests, 69 database rule tests, and a 17-step browser run-through of sign-up → email link →
+onboarding → role switching → password reset → account deletion against a real Supabase Auth server.
+
+Next: milestone 3 — the technician application (profile, services, portfolio uploads, submit for review).
 
 ## Quick start
 

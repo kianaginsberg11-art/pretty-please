@@ -1,11 +1,17 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getViewer } from "@/lib/auth";
+import { HOME_BY_ROLE } from "@/lib/nav";
 import { ButtonLink } from "@/components/ui/button";
 import { Wordmark } from "@/components/ui/wordmark";
 
 // The services Pretty Please launches with, set as the page's one big gesture.
 const SERVICES = ["nails", "lashes", "brows", "hair", "makeup", "skincare"];
 
-export default function WelcomePage() {
+export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+  const viewer = await getViewer();
+  if (viewer) redirect(viewer.onboardingDone ? HOME_BY_ROLE[viewer.activeRole] : "/onboarding");
+  const { deleted } = await searchParams;
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 md:px-8 md:pt-8">
@@ -17,6 +23,11 @@ export default function WelcomePage() {
 
       <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 py-10 md:grid-cols-[1.1fr_1fr] md:gap-16 md:px-8">
         <section aria-labelledby="welcome-title" className="order-2 md:order-1">
+          {deleted ? (
+            <p role="status" className="mb-6 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink">
+              Your account has been deleted.
+            </p>
+          ) : null}
           <h1
             id="welcome-title"
             className="max-w-[14ch] font-display text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] text-ink sm:text-[52px] md:text-[64px]"

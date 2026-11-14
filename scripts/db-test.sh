@@ -41,5 +41,7 @@ echo "→ seed.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/seed.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/tests/01_helpers.sql"
 
-echo "→ business rules"
-"${PSQL[@]}" -o /dev/null -f "$ROOT/supabase/tests/10_business_rules.sql" 2>&1 | sed -e 's/^psql:[^ ]* NOTICE:  /  /' -e 's/^NOTICE:  /  /'
+for f in "$ROOT"/supabase/tests/[1-9]*.sql; do
+  echo "→ $(basename "$f")"
+  "${PSQL[@]}" -o /dev/null -f "$f" 2>&1 | sed -e 's/^psql:[^ ]* NOTICE:  /  /' -e 's/^NOTICE:  /  /'
+done
