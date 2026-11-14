@@ -1,0 +1,94 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Bell, MapPin, Repeat2 } from "lucide-react";
+import { clsx } from "clsx";
+import type { ActiveRole } from "@pp/core";
+import { Wordmark } from "@/components/ui/wordmark";
+import { HOME_BY_ROLE, NAV_BY_ROLE, isActive } from "@/lib/nav";
+
+const OTHER_ROLE: Record<ActiveRole, ActiveRole> = { customer: "technician", technician: "customer" };
+
+/**
+ * Always says which side of the app you're in. The switch link appears only
+ * for people who hold both roles (wired to real roles in milestone 2).
+ */
+export function RolePill({ role }: { role: ActiveRole }) {
+  return (
+    <span
+      className={clsx(
+        "rounded-full px-2.5 py-1 text-xs font-semibold",
+        role === "technician" ? "bg-ink text-bg" : "bg-blush-tint text-blush-strong",
+      )}
+    >
+      {role === "technician" ? "Pro" : "Customer"}
+    </span>
+  );
+}
+
+export function AppHeader({
+  role,
+  community,
+  canSwitch = false,
+}: {
+  role: ActiveRole;
+  community?: string;
+  canSwitch?: boolean;
+}) {
+  const pathname = usePathname();
+  const other = OTHER_ROLE[role];
+  return (
+    <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 md:px-8">
+        <Wordmark href={HOME_BY_ROLE[role]} />
+        <RolePill role={role} />
+
+        <nav aria-label="Primary" className="ml-6 hidden items-center gap-1 lg:flex">
+          {NAV_BY_ROLE[role].map(({ href, label }) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={clsx(
+                  "whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                  active ? "bg-surface text-ink ring-1 ring-line" : "text-ink-muted hover:text-ink",
+                )}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-1">
+          {community ? (
+            <span className="hidden items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm text-ink-muted xl:inline-flex">
+              <MapPin aria-hidden className="size-4" />
+              {community}
+            </span>
+          ) : null}
+          {canSwitch ? (
+            <Link
+              href={HOME_BY_ROLE[other]}
+              className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted"
+            >
+              <Repeat2 aria-hidden className="size-4" />
+              <span className="hidden sm:inline">{other === "technician" ? "Switch to Pro" : "Switch to booking"}</span>
+              <span className="sr-only sm:hidden">{other === "technician" ? "Switch to Pro" : "Switch to booking"}</span>
+            </Link>
+          ) : null}
+          <Link
+            href="/notifications"
+            aria-label="Notifications"
+            className="grid size-11 place-items-center rounded-full text-ink hover:bg-surface-muted"
+          >
+            <Bell aria-hidden className="size-5" strokeWidth={1.75} />
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

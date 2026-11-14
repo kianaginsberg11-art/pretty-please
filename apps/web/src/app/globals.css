@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "@pp/ui-tokens/tokens.css";
+
+/* Map design tokens into Tailwind utilities (bg-bg, text-ink, border-line, …). */
+@theme inline {
+  --color-bg: var(--pp-bg);
+  --color-surface: var(--pp-surface);
+  --color-surface-muted: var(--pp-surface-muted);
+  --color-ink: var(--pp-ink);
+  --color-ink-muted: var(--pp-ink-muted);
+  --color-line: var(--pp-border);
+  --color-blush: var(--pp-blush);
+  --color-blush-strong: var(--pp-blush-strong);
+  --color-blush-tint: var(--pp-blush-tint);
+  --color-success: var(--pp-success);
+  --color-warning: var(--pp-warning);
+  --color-danger: var(--pp-danger);
+  --color-info: var(--pp-info);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+
+  --radius-card: var(--pp-radius-md);
+  --radius-sheet: var(--pp-radius-lg);
+  --shadow-float: var(--pp-shadow-float);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--pp-bg);
+    color: var(--pp-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--pp-blush-strong);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Room for the fixed mobile tab bar and the iPhone home indicator. */
+.pb-tabbar {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .pb-tabbar {
+    padding-bottom: 0;
+  }
+}

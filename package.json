@@ -1,0 +1,16 @@
+{
+  "name": "pretty-please",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @pp/web dev",
+    "build": "pnpm --filter @pp/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "db:test": "bash scripts/db-test.sh"
+  }
+}

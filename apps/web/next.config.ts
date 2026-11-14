@@ -1,0 +1,13 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  transpilePackages: ["@pp/core", "@pp/ui-tokens"],
+  images: {
+    remotePatterns: [
+      // Supabase Storage public buckets (portfolio, avatars, reviews).
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
+    ],
+  },
+};
+
+export default nextConfig;
