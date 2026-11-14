@@ -6,7 +6,18 @@ calendar and bookings in one place.
 
 ## Status
 
-**Milestone 3 — Technician application** (this build)
+**Milestone 4 — Admin tools** (this build)
+
+- Overview with what needs attention (applications waiting, open reports, suspended accounts) and all-time totals
+- User search by name, email or business, with filters; account page with email, roles, reports and admin history
+- Suspend and restore accounts with a reason the person sees; suspended profiles disappear from public view
+  and can't be booked, and restoring brings them back without re-approval
+- "Report this profile" for clients, and a reports queue (oldest first) to investigate, resolve or dismiss with a note
+- Settings: subscription switch and price, trial length and reminders, booking defaults, pilot payments,
+  default cancellation policy, colleges (with student email domains) and service categories
+- Audit log of every admin change, with who, when and what changed
+
+**Milestone 3 — Technician application**
 
 - Pro profile editor: photo, specialty, bio, school, social links, profile link
 - Services with prices (fixed, starting-at, after consultation), lengths, clean-up time, deposits and add-ons;
@@ -30,12 +41,13 @@ calendar and bookings in one place.
 
 **Milestone 1 — Foundations**: monorepo, full Phase 1 schema with RLS and triggers, design system, app shells.
 
-Tests: 27 unit tests and 101 database rule tests. Every milestone is also run end to end in a real browser
+Tests: 41 unit tests and 161 database rule tests. Every milestone is also run end to end in a real browser
 against Supabase Auth, PostgREST and a storage stand-in that enforces the storage policies: 17 steps for
 accounts, 18 for the technician application (sign-up → every checklist step with real uploads → submit →
-admin verifies the license and approves → public profile).
+admin verifies the license and approves → public profile), and 18 for admin tools (report → review →
+suspend → restore → settings, colleges, categories → audit log).
 
-Next: milestone 4 — admin essentials (user search, suspend/restore, reports queue, settings, audit log).
+Next: milestone 5/6 — discovery: Explore and search listing approved technicians, filters and favorites.
 
 ## Quick start
 

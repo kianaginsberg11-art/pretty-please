@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/users", label: "Users" },
   { href: "/admin/reports", label: "Reports" },
   { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/audit", label: "Audit log" },
 ];
 
 export function AdminNav() {

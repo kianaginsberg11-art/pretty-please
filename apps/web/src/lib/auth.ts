@@ -19,6 +19,8 @@ export interface Viewer {
   termsAccepted: boolean;
   onboardingDone: boolean;
   studentVerified: boolean;
+  /** Set when an admin has suspended the account. */
+  suspended: { at: string; reason: string | null } | null;
 }
 
 /** The signed-in person for this request, or null. Cached per request. */
@@ -36,7 +38,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const [{ data: profile, error: profileError }, { data: roles, error: rolesError }, { data: student }] = await Promise.all([
     supabase
       .from("users")
-      .select("first_name, last_name, active_role, college_id, adult_confirmed_at, terms_accepted_at, onboarding_done_at, deleted_at, colleges!users_college_id_fkey(short_name, name)")
+      .select("first_name, last_name, active_role, college_id, adult_confirmed_at, terms_accepted_at, onboarding_done_at, deleted_at, suspended_at, suspended_reason, colleges!users_college_id_fkey(short_name, name)")
       .eq("id", user.id)
       .maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", user.id),
@@ -63,6 +65,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     termsAccepted: Boolean(profile.terms_accepted_at),
     onboardingDone: Boolean(profile.onboarding_done_at),
     studentVerified: (student ?? []).some((s) => s.college_id === profile.college_id),
+    suspended: profile.suspended_at ? { at: profile.suspended_at, reason: profile.suspended_reason } : null,
   };
 });
 

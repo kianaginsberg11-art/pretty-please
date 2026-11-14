@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AtSign, Clock, Globe, MapPin, Music2, Star } from "lucide-react";
+import Link from "next/link";
+import { AtSign, Clock, Flag, Globe, MapPin, Music2, Star } from "lucide-react";
 import { formatCents, formatDuration, formatPrice, LOCATION_KIND_LABEL, type PriceType } from "@pp/core";
 import { Avatar } from "@/components/pro/avatar";
 import { VerificationBadgeChip } from "@/components/ui/badges";
@@ -309,6 +310,15 @@ export default async function TechnicianProfilePage({ params }: Params) {
                 );
               })}
             </ul>
+          ) : null}
+          {live && !isOwner ? (
+            <Link
+              href={`/report?type=technician&id=${tp.id}`}
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 text-sm text-ink-muted hover:text-ink"
+            >
+              <Flag aria-hidden className="size-4" />
+              Report this profile
+            </Link>
           ) : null}
         </aside>
       </div>

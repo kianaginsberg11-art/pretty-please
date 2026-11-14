@@ -63,6 +63,7 @@ Admins can't be created from the app, by design.
 1. Import the repo. Root directory: `apps/web`. Framework: Next.js.
 2. Add the variables from `.env.example` for Production and Preview.
 3. Set `NEXT_PUBLIC_SITE_URL` to the production URL.
+4. Optionally set `NEXT_PUBLIC_SUPPORT_EMAIL`; suspended members see it as the address to contact.
 
 ## 5. Later integrations
 
@@ -93,5 +94,9 @@ Admins can't be created from the app, by design.
 | Anonymous reviewers never exposed | `public_reviews` view; base table is private |
 | Sign-up can only grant customer/technician roles | `handle_new_auth_user` + `private.grant_self_roles` |
 | You can only switch into a role you hold | `protect_user_columns` trigger |
+| Suspended accounts are hidden, unbookable and can't report or message | `private.in_good_standing()`, `technician_is_public()`, `is_email_verified()` |
+| Admins can't suspend themselves or other staff | `admin_set_account_suspended()` |
+| One open report per person per subject; no self-reports | `reports_one_open_per_reporter` index, `guard_report` trigger |
+| Report, setting, college and category changes are always audit-logged | `admin_update_report()`, `admin_set_setting()`, `private.audit_catalog_change()` |
 | Student Verified = confirmed email on the college's domain | `private.sync_student_verification` |
 | Age and terms confirmations can't be withdrawn | `protect_user_columns` trigger |

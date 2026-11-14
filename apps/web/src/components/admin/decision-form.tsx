@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { decideApplication } from "@/app/admin/actions";
-import { FormMessage, SubmitButton, TextAreaField, type FormState } from "@/components/forms/fields";
+import { FormMessage, keepChoice, SubmitButton, TextAreaField, type FormState } from "@/components/forms/fields";
 
 const OPTIONS = {
   approved: { label: "Approve", body: "Profile goes live and their free month starts.", button: "Approve and publish" },
@@ -17,7 +17,7 @@ export function DecisionForm({ technicianId, status }: { technicianId: string; s
   const [choice, setChoice] = useState<keyof typeof OPTIONS>(available[0]!);
   const needsNote = choice === "rejected" || choice === "suspended";
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} onReset={keepChoice} className="flex flex-col gap-4">
       <FormMessage state={state} />
       <fieldset className="flex flex-col gap-2">
         <legend className="sr-only">Decision</legend>

@@ -25,7 +25,7 @@ export default async function EditServicePage({ params }: { params: Promise<{ id
       .eq("technician_id", tech.id)
       .is("archived_at", null)
       .maybeSingle(),
-    supabase.from("service_categories").select("id, name").eq("is_active", true).order("sort_order"),
+    supabase.from("service_categories").select("id, name, is_active").order("sort_order"),
   ]);
   if (!s) notFound();
   const addons = (s.service_addons as { id: string; name: string; price_cents: number; duration_min: number }[]) ?? [];
@@ -35,7 +35,8 @@ export default async function EditServicePage({ params }: { params: Promise<{ id
       <PageTitle title="Edit service" />
       <ServiceForm
         serviceId={s.id}
-        categories={categories ?? []}
+        // A category hidden after this service was made stays selectable here.
+        categories={(categories ?? []).filter((c) => c.is_active || c.id === s.category_id)}
         initial={{
           categoryId: s.category_id,
           title: s.title,

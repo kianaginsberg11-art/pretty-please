@@ -24,7 +24,7 @@ export default async function ReviewApplicationPage({ params }: { params: Promis
   const supabase = await createClient();
   const { data: tp } = await supabase
     .from("technician_profiles")
-    .select("id, display_name, business_name, headline, bio, experience, years_experience, photo_path, slug, approval_status, submitted_at, grad_year, major, colleges(name)")
+    .select("id, user_id, display_name, business_name, headline, bio, experience, years_experience, photo_path, slug, approval_status, submitted_at, grad_year, major, colleges(name)")
     .eq("id", id)
     .maybeSingle();
   if (!tp) notFound();
@@ -57,9 +57,14 @@ export default async function ReviewApplicationPage({ params }: { params: Promis
             <PageTitle title={tp.display_name} subtitle={`${STATUS_LABEL[tp.approval_status]}${email.data ? ` · ${email.data}` : ""}`} />
           </div>
         </div>
-        <Link href={`/t/${tp.slug}`} className="text-sm font-medium text-blush-strong underline underline-offset-4">
-          Open their profile page
-        </Link>
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+          <Link href={`/t/${tp.slug}`} className="text-blush-strong underline underline-offset-4">
+            Open their profile page
+          </Link>
+          <Link href={`/admin/users/${tp.user_id}`} className="text-blush-strong underline underline-offset-4">
+            Open their account
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-8 xl:grid-cols-[1fr_360px]">

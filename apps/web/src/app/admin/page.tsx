@@ -1,28 +1,71 @@
+import Link from "next/link";
+import { clsx } from "clsx";
 import { PageTitle } from "@/components/ui/states";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Overview" };
 
-const METRICS = [
-  "Registered customers",
-  "Registered technicians",
-  "Approved active technicians",
-  "Booking requests",
-  "Confirmed bookings",
-  "Completed bookings",
-];
+type Counts = Record<
+  | "customers"
+  | "technicians"
+  | "live_technicians"
+  | "applications_waiting"
+  | "open_reports"
+  | "suspended_accounts"
+  | "booking_requests"
+  | "confirmed_bookings"
+  | "completed_bookings",
+  number
+>;
 
-export default function AdminOverview() {
-  // TODO(milestone 12): live values from analytics views, with date and college filters.
+export default async function AdminOverview() {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("admin_overview");
+  const c = (data ?? {}) as Partial<Counts>;
+  const n = (k: keyof Counts) => Number(c[k] ?? 0);
+
+  const attention = [
+    { label: "Applications waiting", value: n("applications_waiting"), href: "/admin/applications" },
+    { label: "Open reports", value: n("open_reports"), href: "/admin/reports" },
+    { label: "Suspended accounts", value: n("suspended_accounts"), href: "/admin/users?filter=suspended" },
+  ];
+  const totals = [
+    { label: "Clients", value: n("customers") },
+    { label: "Technicians signed up", value: n("technicians") },
+    { label: "Technicians live", value: n("live_technicians") },
+    { label: "Booking requests", value: n("booking_requests") },
+    { label: "Confirmed bookings", value: n("confirmed_bookings") },
+    { label: "Completed bookings", value: n("completed_bookings") },
+  ];
+
   return (
     <>
-      <PageTitle title="Overview" subtitle="Live once the database is connected. Demo data is never counted." />
+      <PageTitle title="Overview" subtitle="All-time totals. Date and college filters arrive with analytics." />
+      <h2 className="mb-3 text-sm font-semibold text-ink-muted">Needs attention</h2>
+      <ul className="mb-8 grid gap-3 sm:grid-cols-3">
+        {attention.map((a) => (
+          <li key={a.label}>
+            <Link
+              href={a.href}
+              className={clsx(
+                "flex items-center justify-between gap-3 rounded-card border p-4 hover:bg-surface-muted",
+                a.value ? "border-blush bg-blush-tint/40" : "border-line bg-surface",
+              )}
+            >
+              <span className="text-sm font-medium">{a.label}</span>
+              <span className={clsx("font-display text-3xl font-semibold tabular-nums", a.value ? "text-blush-strong" : "text-ink-muted/60")}>
+                {a.value}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <h2 className="mb-3 text-sm font-semibold text-ink-muted">Totals</h2>
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {METRICS.map((m) => (
-          <div key={m} className="rounded-card border border-line bg-surface p-4">
-            <dt className="text-sm text-ink-muted">{m}</dt>
-            <dd className="mt-2 font-display text-3xl font-semibold text-ink-muted/50" aria-label="No data yet">
-              –
-            </dd>
+        {totals.map((m) => (
+          <div key={m.label} className="rounded-card border border-line bg-surface p-4">
+            <dt className="text-sm text-ink-muted">{m.label}</dt>
+            <dd className="mt-2 font-display text-3xl font-semibold tabular-nums">{m.value}</dd>
           </div>
         ))}
       </dl>

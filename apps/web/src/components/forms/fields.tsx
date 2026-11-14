@@ -2,7 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 import { clsx } from "clsx";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, FormEvent, ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
 
 /** Result shape every form server action returns. */
@@ -201,6 +201,15 @@ export function SelectField({
       {error ? <p className="text-sm text-danger">{error}</p> : null}
     </div>
   );
+}
+
+/**
+ * React resets a form after its action runs. Radio groups whose choice lives in
+ * state would visually lose the choice after a validation error; cancelling the
+ * reset keeps what the person picked. Use with onReset on such forms.
+ */
+export function keepChoice(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
 }
 
 /** Inline submit for small row actions (Pause, Remove…). */

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import type { ActiveRole } from "@pp/core";
+import { SuspendedNotice } from "@/components/account/suspended-notice";
 import { getViewer } from "@/lib/auth";
 import { AppHeader } from "./app-header";
 import { BottomNav } from "./bottom-nav";
@@ -16,7 +17,9 @@ export async function AppShell({ role, children }: { role: ActiveRole; children:
   return (
     <div className="pb-tabbar min-h-dvh">
       <AppHeader role={role} signedIn={Boolean(viewer)} community={viewer?.collegeName ?? "Cal Poly SLO"} canSwitch={canSwitch} />
-      <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-10 md:px-8 md:pt-10">{children}</main>
+      <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-10 md:px-8 md:pt-10">
+        {viewer?.suspended ? <SuspendedNotice at={viewer.suspended.at} reason={viewer.suspended.reason} /> : children}
+      </main>
       <BottomNav role={role} />
     </div>
   );
