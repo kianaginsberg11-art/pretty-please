@@ -11,6 +11,7 @@ import {
   portfolioItemSchema,
   serviceSchema,
   technicianProfileSchema,
+  parseTimeOff,
   validateHours,
   type HoursBlock,
 } from "@pp/core";
@@ -342,12 +343,13 @@ export async function saveHours(_prev: FormState, fd: FormData): Promise<FormSta
   const maxAdvance = Number(text(fd, "maxAdvance"));
   const buffer = Number(text(fd, "buffer"));
   if (![minNotice, maxAdvance, buffer].every(Number.isFinite)) return { error: "Check your booking settings." };
+  const policyId = text(fd, "policy") || null;
 
   const { error } = await supabase.rpc("set_my_weekly_hours", { p_blocks: blocks });
   if (error) return { error: error.code === "23P01" ? "Two blocks on the same day overlap." : SAVE_FAILED };
   const { error: settingsError } = await supabase
     .from("technician_profiles")
-    .update({ min_notice_minutes: minNotice, max_advance_days: maxAdvance, buffer_minutes: buffer })
+    .update({ min_notice_minutes: minNotice, max_advance_days: maxAdvance, buffer_minutes: buffer, cancellation_policy_id: policyId })
     .eq("id", tech.id);
   if (settingsError) return { error: "Your hours saved, but the booking settings didn't. Try again." };
   refresh();
@@ -366,4 +368,29 @@ export async function submitApplication(_prev: FormState): Promise<FormState> {
   }
   refresh();
   return { notice: "Submitted! We'll review your profile. Check back here for the result." };
+}
+
+// Time off and extra hours ---------------------------------------------------------------------------------------
+
+export async function addTimeOff(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { tech, supabase } = await me();
+  const values = Object.fromEntries(["kind", "startDate", "endDate", "startTime", "endTime", "note", "allDay"].map((k) => [k, text(fd, k)]));
+  const parsed = parseTimeOff({ ...values, allDay: values.allDay === "on" } as Parameters<typeof parseTimeOff>[0], tech.timezone);
+  if (!parsed.ok) return { fieldErrors: { [parsed.field]: parsed.message }, values };
+  const { error } = await supabase.from("availability_exceptions").insert({
+    technician_id: tech.id,
+    kind: parsed.value.kind,
+    starts_at: parsed.value.startsAt,
+    ends_at: parsed.value.endsAt,
+    note: parsed.value.note,
+  });
+  if (error) return { error: SAVE_FAILED, values };
+  refresh();
+  return { notice: parsed.value.kind === "blocked" ? "Time off added. Clients can't request those times." : "Extra hours added." };
+}
+
+export async function removeTimeOff(id: string): Promise<void> {
+  const { tech, supabase } = await me();
+  await supabase.from("availability_exceptions").delete().eq("id", id).eq("technician_id", tech.id);
+  refresh();
 }

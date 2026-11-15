@@ -1,9 +1,20 @@
-import { Brush, Droplet, Eye, Palette, Scissors, Sparkles, type LucideIcon } from "lucide-react";
+import { Brush, Droplet, Eye, Palette, Scissors, Sparkles, Tag, type LucideIcon } from "lucide-react";
 
-/**
- * Mirrors supabase/seed.sql. Explore reads categories (and which ones have
- * listings) from the database from milestone 6; this list covers the shell.
- */
+/** Icons by the name stored in service_categories.icon. Unknown names get a tag. */
+const ICONS: Record<string, LucideIcon> = {
+  sparkles: Sparkles,
+  scissors: Scissors,
+  eye: Eye,
+  brush: Brush,
+  palette: Palette,
+  droplet: Droplet,
+};
+
+export function categoryIcon(name: string | null | undefined): LucideIcon {
+  return (name && ICONS[name]) || Tag;
+}
+
+/** Mirrors supabase/seed.sql; used only where the database isn't reachable. */
 export const CATEGORIES: readonly { slug: string; name: string; icon: LucideIcon }[] = [
   { slug: "nails", name: "Nails", icon: Sparkles },
   { slug: "hair", name: "Hair", icon: Scissors },

@@ -32,9 +32,11 @@ const label = (t: string) => (t === "23:59" ? "Midnight" : formatTime(t));
 export function HoursEditor({
   initial,
   settings,
+  policies,
 }: {
   initial: HoursBlock[];
-  settings: { minNotice: number; maxAdvance: number; buffer: number };
+  settings: { minNotice: number; maxAdvance: number; buffer: number; policyId: string };
+  policies: { value: string; label: string }[];
 }) {
   const [state, action] = useActionState<FormState, FormData>(saveHours, {});
   const [blocks, setBlocks] = useState<HoursBlock[]>(initial);
@@ -113,11 +115,12 @@ export function HoursEditor({
         })}
       </ul>
 
-      <fieldset className="grid gap-4 sm:grid-cols-3">
+      <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-2 text-lg font-semibold">Booking rules</legend>
         <SelectField label="Minimum notice" name="minNotice" defaultValue={String(settings.minNotice)} options={NOTICE} />
         <SelectField label="Book up to" name="maxAdvance" defaultValue={String(settings.maxAdvance)} options={ADVANCE} hint="How far ahead." />
         <SelectField label="Gap between clients" name="buffer" defaultValue={String(settings.buffer)} options={BUFFER} />
+        <SelectField label="Free cancellation until" name="policy" defaultValue={settings.policyId} options={policies} hint="Clients see this before they book." />
       </fieldset>
       <p className="text-sm text-ink-muted">Times are Pacific time.</p>
 

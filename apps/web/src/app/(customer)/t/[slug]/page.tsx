@@ -5,6 +5,8 @@ import { AtSign, Clock, Flag, Globe, MapPin, Music2, Star } from "lucide-react";
 import { formatCents, formatDuration, formatPrice, LOCATION_KIND_LABEL, type PriceType } from "@pp/core";
 import { Avatar } from "@/components/pro/avatar";
 import { VerificationBadgeChip } from "@/components/ui/badges";
+import { FavoriteButton } from "@/components/discovery/favorite-button";
+import { getFavoriteIds } from "@/lib/discovery";
 import { getViewer } from "@/lib/auth";
 import { publicUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
@@ -112,6 +114,7 @@ export default async function TechnicianProfilePage({ params }: Params) {
   const { tp, services, portfolio, creds, links, areas, stats, reviews } = data;
   const viewer = await getViewer();
   const isOwner = viewer?.id === tp.user_id;
+  const saved = (await getFavoriteIds(viewer?.id)).has(tp.id);
   const live = tp.approval_status === "approved";
   const college = tp.colleges as unknown as { short_name: string | null; name: string } | null;
   const photos = portfolio.flatMap((p) =>
@@ -139,7 +142,7 @@ export default async function TechnicianProfilePage({ params }: Params) {
         <div className="flex min-w-0 flex-col gap-10">
           <header className="flex items-start gap-4">
             <Avatar path={tp.photo_path} name={tp.display_name} size={72} />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <h1 className="font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] md:text-[34px]">{tp.display_name}</h1>
               {tp.headline ? <p className="mt-0.5 text-[17px] text-ink">{tp.headline}</p> : null}
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
@@ -167,6 +170,9 @@ export default async function TechnicianProfilePage({ params }: Params) {
                 {stats?.student_verified ? <VerificationBadgeChip kind="student" /> : null}
               </div>
             </div>
+            {live && !isOwner ? (
+              <FavoriteButton technicianId={tp.id} name={tp.display_name} initial={saved} signedIn={Boolean(viewer)} next={`/t/${slug}`} />
+            ) : null}
           </header>
 
           {tp.bio ? (
