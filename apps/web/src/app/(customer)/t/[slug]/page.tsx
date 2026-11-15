@@ -10,6 +10,7 @@ import { getFavoriteIds } from "@/lib/discovery";
 import { getViewer } from "@/lib/auth";
 import { publicUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
+import { ButtonLink } from "@/components/ui/button";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -124,6 +125,13 @@ export default async function TechnicianProfilePage({ params }: Params) {
   );
   const fromPrice = services.length ? Math.min(...services.map((s) => s.price_cents)) : null;
   const reviewCount = Number(stats?.review_count ?? 0);
+  const supabase = await createClient();
+  const [{ data: bookable }, { data: policy }] = await Promise.all([
+    supabase.rpc("is_technician_bookable", { p_technician_id: tp.id }),
+    supabase.rpc("effective_cancellation_policy", { p_technician_id: tp.id }).maybeSingle(),
+  ]);
+  const canBook = live && !isOwner && Boolean(bookable) && services.length > 0;
+  const policyHours = (policy as { free_until_hours?: number } | null)?.free_until_hours ?? 24;
 
   return (
     <article className="flex flex-col gap-8">
@@ -199,7 +207,14 @@ export default async function TechnicianProfilePage({ params }: Params) {
                             {formatDuration(s.duration_min)}
                           </p>
                         </div>
-                        <p className="shrink-0 text-right font-semibold">{formatPrice(s.price_cents, s.price_type as PriceType)}</p>
+                        <div className="flex shrink-0 flex-col items-end gap-1.5">
+                          <p className="text-right font-semibold">{formatPrice(s.price_cents, s.price_type as PriceType)}</p>
+                          {canBook ? (
+                            <Link href={`/book/${slug}?service=${s.id}`} className="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-sm font-medium hover:border-blush-strong" aria-label={`Book ${s.title}`}>
+                              Book
+                            </Link>
+                          ) : null}
+                        </div>
                       </div>
                       {s.description ? <p className="mt-2 text-sm leading-relaxed text-ink">{s.description}</p> : null}
                       {addons.length ? (
@@ -268,9 +283,20 @@ export default async function TechnicianProfilePage({ params }: Params) {
                 <span className="font-semibold">{formatCents(fromPrice)}</span>
               </p>
             ) : null}
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Online booking opens soon on Pretty Please.{links.length ? " Until then, use the links below to get in touch." : ""}
-            </p>
+            {canBook ? (
+              <>
+                <ButtonLink href={`/book/${slug}`} size="lg" className="mt-3 w-full">
+                  Request a booking
+                </ButtonLink>
+                <p className="mt-2 text-xs text-ink-muted">
+                  {tp.display_name} confirms each request. Free cancellation until {policyHours} hours before.
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                {isOwner ? "This is your profile. Clients book from here." : "Not taking bookings right now."}
+              </p>
+            )}
           </div>
           {areas.length ? (
             <div className="rounded-card border border-line bg-surface p-5">
@@ -328,6 +354,15 @@ export default async function TechnicianProfilePage({ params }: Params) {
           ) : null}
         </aside>
       </div>
+      {canBook ? <div aria-hidden className="h-12 lg:hidden" /> : null}
+      {canBook ? (
+        <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+            <p className="text-sm">{fromPrice !== null ? <><span className="text-ink-muted">From </span><span className="font-semibold">{formatCents(fromPrice)}</span></> : null}</p>
+            <ButtonLink href={`/book/${slug}`}>Request a booking</ButtonLink>
+          </div>
+        </div>
+      ) : null}
     </article>
   );
 }

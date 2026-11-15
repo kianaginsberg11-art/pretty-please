@@ -6,3 +6,4 @@ export * from "./technician";
 export * from "./admin";
 export * from "./availability";
 export * from "./calendar";
+export * from "./booking";

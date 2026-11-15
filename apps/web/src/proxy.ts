@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { safeNext } from "@/lib/safe-next";
 
 /** Pages that need an account. Everything else (welcome, explore, search, profiles, legal) is public. */
-const PROTECTED = ["/saved", "/bookings", "/inbox", "/profile", "/notifications", "/pro", "/admin", "/onboarding", "/settings", "/report"];
+const PROTECTED = ["/book", "/saved", "/bookings", "/inbox", "/profile", "/notifications", "/pro", "/admin", "/onboarding", "/settings", "/report"];
 const PUBLIC_EXCEPTIONS = ["/onboarding/role"];
 /** Signed-in people don't need these. */
 const AUTH_PAGES = ["/login", "/signup"];

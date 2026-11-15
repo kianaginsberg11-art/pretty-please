@@ -50,6 +50,8 @@ export default async function ProProfilePage({ searchParams }: { searchParams: P
           <Row href="/pro/profile/edit" label="Edit profile" detail="Photo, bio, specialty, school, social links" />
           <Row href="/pro/profile/areas" label="Where you work" detail="Service areas and your private address" />
           <Row href="/pro/profile/license" label="License or certificates" detail="Optional. Shown with a clear badge." />
+          <Row href="/pro/profile/payments" label="How clients pay you" detail="Venmo, Zelle, cash… shown after you confirm a booking" />
+          <Row href="/pro/bookings" label="All bookings" detail="Requests, upcoming and past appointments" />
         </ul>
       </div>
 

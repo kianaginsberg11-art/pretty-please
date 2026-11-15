@@ -48,3 +48,15 @@ describe("booking state machine", () => {
     }
   });
 });
+
+import { freeCancellationEnds, isLateCancellation } from "./booking";
+
+describe("cancellation window", () => {
+  const start = "2026-11-20T18:00:00Z";
+  it("is free until the policy's hours before the start", () => {
+    expect(isLateCancellation(start, 24, Date.parse("2026-11-19T17:59:00Z"))).toBe(false);
+    expect(isLateCancellation(start, 24, Date.parse("2026-11-19T18:01:00Z"))).toBe(true);
+    expect(isLateCancellation(start, 72, Date.parse("2026-11-18T18:01:00Z"))).toBe(true);
+    expect(freeCancellationEnds(start, 48).toISOString()).toBe("2026-11-18T18:00:00.000Z");
+  });
+});

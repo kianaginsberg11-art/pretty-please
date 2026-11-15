@@ -157,9 +157,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   <li key={d} className="min-h-20 border-b border-r border-line [&:nth-child(7n)]:border-r-0">
                     <Link href={href("day", d)} className={clsx("flex h-full flex-col gap-1 p-1.5 hover:bg-surface-muted sm:p-2", !inMonth && "bg-bg/60 text-ink-muted")}>
                       <span className={clsx("grid size-7 place-items-center rounded-full text-sm", d === today && "bg-blush-strong font-semibold text-white")}>{Number(d.slice(8))}</span>
-                      {appts.length ? <span className="truncate rounded bg-blush-tint px-1 text-[11px] font-medium text-ink">{appts.length}<span className="hidden sm:inline"> {appts.length === 1 ? "booking" : "bookings"}</span></span> : null}
+                      {appts.length ? <span aria-hidden className="truncate rounded bg-blush-tint px-1 text-[11px] font-medium text-ink">{appts.length}<span className="hidden sm:inline"> {appts.length === 1 ? "booking" : "bookings"}</span></span> : null}
                       {list.some((i) => i.kind === "off") ? <span className="truncate text-[11px] text-ink-muted">Off</span> : null}
-                      <span className="sr-only">{appts.length ? `${appts.length} bookings` : "No bookings"}</span>
+                      <span className="sr-only">{appts.length ? `${appts.length} ${appts.length === 1 ? "booking" : "bookings"}` : "No bookings"}</span>
                     </Link>
                   </li>
                 );

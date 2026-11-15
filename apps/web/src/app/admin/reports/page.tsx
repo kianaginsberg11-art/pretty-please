@@ -92,6 +92,14 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
                       </Link>
                     </>
                   ) : null}
+                  {r.subject_type === "booking" ? (
+                    <>
+                      {" · "}
+                      <Link href={`/admin/bookings/${r.subject_id}`} className="underline underline-offset-4">
+                        booking details
+                      </Link>
+                    </>
+                  ) : null}
                 </p>
                 <p className="mt-0.5 text-sm text-ink-muted">
                   From{" "}
