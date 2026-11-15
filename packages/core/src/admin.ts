@@ -35,6 +35,8 @@ export type ReportSubject = (typeof REPORT_SUBJECTS)[number];
 export const REPORT_CHOICES: Partial<Record<ReportSubject, readonly ReportCategory[]>> = {
   technician: ["spam", "inappropriate", "wrong_service_or_price", "safety", "other"],
   user: ["customer_no_show", "inappropriate", "payment", "safety", "spam", "other"],
+  conversation: ["inappropriate", "spam", "payment", "safety", "other"],
+  review: ["inappropriate", "spam", "other"],
 };
 
 export const REPORT_STATUSES = ["open", "investigating", "resolved", "dismissed"] as const;

@@ -31,11 +31,13 @@ export function AppHeader({
   signedIn,
   community,
   canSwitch,
+  badges = { inbox: 0, notifications: 0 },
 }: {
   role: ActiveRole;
   signedIn: boolean;
   community: string | null;
   canSwitch: boolean;
+  badges?: { inbox: number; notifications: number };
 }) {
   const pathname = usePathname();
   const other = OTHER_ROLE[role];
@@ -60,6 +62,12 @@ export function AppHeader({
                 )}
               >
                 {label}
+                {label === "Inbox" && badges.inbox ? (
+                  <span className="ml-1.5 rounded-full bg-blush-strong px-1.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+                    {badges.inbox}
+                    <span className="sr-only"> unread</span>
+                  </span>
+                ) : null}
               </Link>
             );
           })}
@@ -88,10 +96,15 @@ export function AppHeader({
               ) : null}
               <Link
                 href="/notifications"
-                aria-label="Notifications"
-                className="grid size-11 place-items-center rounded-full text-ink hover:bg-surface-muted"
+                aria-label={badges.notifications ? `Notifications, ${badges.notifications} unread` : "Notifications"}
+                className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-surface-muted"
               >
                 <Bell aria-hidden className="size-5" strokeWidth={1.75} />
+                {badges.notifications ? (
+                  <span aria-hidden className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-blush-strong px-1 text-[10px] font-semibold text-white">
+                    {badges.notifications > 9 ? "9+" : badges.notifications}
+                  </span>
+                ) : null}
               </Link>
             </>
           ) : (

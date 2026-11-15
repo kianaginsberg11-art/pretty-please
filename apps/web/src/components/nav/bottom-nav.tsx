@@ -7,7 +7,7 @@ import type { ActiveRole } from "@pp/core";
 import { NAV_BY_ROLE, isActive } from "@/lib/nav";
 
 /** Persistent five-item tab bar on phones; hidden from lg up (the header takes over). */
-export function BottomNav({ role }: { role: ActiveRole }) {
+export function BottomNav({ role, inbox = 0 }: { role: ActiveRole; inbox?: number }) {
   const pathname = usePathname();
   return (
     <nav
@@ -27,8 +27,16 @@ export function BottomNav({ role }: { role: ActiveRole }) {
                   active ? "text-blush-strong" : "text-ink-muted",
                 )}
               >
-                <Icon aria-hidden className="size-[22px]" strokeWidth={active ? 2.25 : 1.75} />
+                <span className="relative">
+                  <Icon aria-hidden className="size-[22px]" strokeWidth={active ? 2.25 : 1.75} />
+                  {label === "Inbox" && inbox ? (
+                    <span className="absolute -top-1.5 -right-2.5 grid min-w-4 place-items-center rounded-full bg-blush-strong px-1 text-[10px] font-semibold text-white">
+                      {inbox > 9 ? "9+" : inbox}
+                    </span>
+                  ) : null}
+                </span>
                 {label}
+                {label === "Inbox" && inbox ? <span className="sr-only">, {inbox} unread</span> : null}
               </Link>
             </li>
           );

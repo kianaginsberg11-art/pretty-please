@@ -92,6 +92,22 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
                       </Link>
                     </>
                   ) : null}
+                  {r.subject_type === "conversation" ? (
+                    <>
+                      {" · "}
+                      <Link href={`/admin/conversations/${r.subject_id}`} className="underline underline-offset-4">
+                        read conversation
+                      </Link>
+                    </>
+                  ) : null}
+                  {r.subject_type === "review" ? (
+                    <>
+                      {" · "}
+                      <Link href={`/admin/reviews?focus=${r.subject_id}`} className="underline underline-offset-4">
+                        see review
+                      </Link>
+                    </>
+                  ) : null}
                   {r.subject_type === "booking" ? (
                     <>
                       {" · "}

@@ -288,6 +288,9 @@ export default async function TechnicianProfilePage({ params }: Params) {
                 <ButtonLink href={`/book/${slug}`} size="lg" className="mt-3 w-full">
                   Request a booking
                 </ButtonLink>
+                <ButtonLink href={`/inbox/new?technician=${tp.id}`} variant="secondary" className="mt-2 w-full">
+                  Message {tp.display_name.split(" ")[0]}
+                </ButtonLink>
                 <p className="mt-2 text-xs text-ink-muted">
                   {tp.display_name} confirms each request. Free cancellation until {policyHours} hours before.
                 </p>
