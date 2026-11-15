@@ -1,5 +1,6 @@
 "use server";
 
+import { track } from "@/lib/analytics";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/forms/fields";
@@ -75,26 +76,29 @@ export async function requestBooking(_prev: FormState, fd: FormData): Promise<Fo
     const msg = message(error);
     return error.code === "PP409" ? { fieldErrors: { startsAt: msg }, values: { ...values, startsAt: "" } } : { error: msg, values };
   }
+  await track("booking_requested", { addons: values.addons ? values.addons.split(",").length : 0 }, viewer.id);
   refresh();
   redirect(`/bookings/${data as string}?requested=1`);
 }
 
 export async function respondToBooking(id: string, accept: boolean, _prev: FormState, fd: FormData): Promise<FormState> {
-  await requireViewer("/pro");
+  const viewer = await requireViewer("/pro");
   const reason = String(fd.get("reason") ?? "").trim();
   if (reason.length > 500) return { fieldErrors: { reason: "Use 500 characters or fewer" }, values: { reason } };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("respond_to_booking", { p_booking_id: id, p_accept: accept, p_reason: reason || null });
   if (error) return { error: message(error), values: { reason } };
+  await track("booking_responded", { accepted: accept, expired: data === "expired" }, viewer.id);
   done(id, "technician", data === "expired" ? "expired" : accept ? "accepted" : "declined");
 }
 
 export async function cancelBooking(id: string, side: Side, _prev: FormState, fd: FormData): Promise<FormState> {
-  await requireViewer("/bookings");
+  const viewer = await requireViewer("/bookings");
   const reason = String(fd.get("reason") ?? "").trim();
   const supabase = await createClient();
   const { error } = await supabase.rpc("cancel_booking", { p_booking_id: id, p_reason: reason || null });
   if (error) return { error: message(error), values: { reason } };
+  await track("booking_cancelled", { side }, viewer.id);
   done(id, side, "cancelled");
 }
 

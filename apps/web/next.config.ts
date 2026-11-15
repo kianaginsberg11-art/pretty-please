@@ -1,7 +1,36 @@
 import type { NextConfig } from "next";
 
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const supabaseWs = supabase.replace(/^http/, "ws");
+const dev = process.env.NODE_ENV !== "production";
+
+// Content Security Policy: only this site and the Supabase project. Inline scripts
+// are allowed because Next.js streams its hydration data inline.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${supabase}`.trim(),
+  "font-src 'self' data:",
+  `connect-src 'self' ${supabase} ${supabaseWs}`.trim(),
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+];
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@pp/core", "@pp/ui-tokens"],
+  poweredByHeader: false,
   experimental: {
     // Photos are resized in the browser first (about 300 KB each); this leaves room
     // for a batch of six plus a license PDF.
@@ -12,6 +41,9 @@ const nextConfig: NextConfig = {
       // Supabase Storage public buckets (portfolio, avatars, reviews).
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
     ],
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
 

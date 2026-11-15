@@ -1,5 +1,6 @@
 "use server";
 
+import { track } from "@/lib/analytics";
 import { redirect } from "next/navigation";
 import { accountStartSchema, fieldErrors, rolesForChoice, technicianStartSchema, type ActiveRole, type AppRole } from "@pp/core";
 import type { FormState } from "@/components/forms/fields";
@@ -26,10 +27,11 @@ async function goOn(step: OnboardingStep): Promise<never> {
   // Re-read: this step may just have added roles or changed the active role.
   const [{ data: roles }, { data: me }] = await Promise.all([
     supabase.from("user_roles").select("role").eq("user_id", user.id),
-    supabase.from("users").select("active_role").eq("id", user.id).single(),
+    supabase.from("users").select("active_role, onboarding_done_at").eq("id", user.id).single(),
   ]);
   const next = nextStepPath((roles ?? []).map((r) => r.role as AppRole), step);
   if (next) redirect(next);
+  if (!me?.onboarding_done_at) await track("signup_completed", { roles: (roles ?? []).map((r) => r.role).join(",") }, user.id);
   await supabase.from("users").update({ onboarding_done_at: new Date().toISOString() }).eq("id", user.id);
   redirect(HOME_BY_ROLE[(me?.active_role as ActiveRole) ?? "customer"]);
 }

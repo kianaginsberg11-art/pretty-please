@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { track } from "@/lib/analytics";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AtSign, Clock, Flag, Globe, MapPin, Music2, Star } from "lucide-react";
@@ -117,6 +118,7 @@ export default async function TechnicianProfilePage({ params }: Params) {
   const viewer = await getViewer();
   const isOwner = viewer?.id === tp.user_id;
   const saved = (await getFavoriteIds(viewer?.id)).has(tp.id);
+  if (tp.approval_status === "approved" && !isOwner) await track("profile_viewed", { technician_id: tp.id }, viewer?.id);
   const live = tp.approval_status === "approved";
   const college = tp.colleges as unknown as { short_name: string | null; name: string } | null;
   const photos = portfolio.flatMap((p) =>

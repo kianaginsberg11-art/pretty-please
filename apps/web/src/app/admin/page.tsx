@@ -12,6 +12,7 @@ type Counts = Record<
   | "applications_waiting"
   | "open_reports"
   | "suspended_accounts"
+  | "disputed_bookings"
   | "booking_requests"
   | "confirmed_bookings"
   | "completed_bookings",
@@ -28,6 +29,7 @@ export default async function AdminOverview() {
     { label: "Applications waiting", value: n("applications_waiting"), href: "/admin/applications" },
     { label: "Open reports", value: n("open_reports"), href: "/admin/reports" },
     { label: "Suspended accounts", value: n("suspended_accounts"), href: "/admin/users?filter=suspended" },
+    { label: "Disputed bookings", value: n("disputed_bookings"), href: "/admin/bookings?status=disputed" },
   ];
   const totals = [
     { label: "Clients", value: n("customers") },
@@ -40,9 +42,9 @@ export default async function AdminOverview() {
 
   return (
     <>
-      <PageTitle title="Overview" subtitle="All-time totals. Date and college filters arrive with analytics." />
+      <PageTitle title="Overview" subtitle="All-time totals, without demo accounts. Use Analytics for dates and colleges." />
       <h2 className="mb-3 text-sm font-semibold text-ink-muted">Needs attention</h2>
-      <ul className="mb-8 grid gap-3 sm:grid-cols-3">
+      <ul className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {attention.map((a) => (
           <li key={a.label}>
             <Link

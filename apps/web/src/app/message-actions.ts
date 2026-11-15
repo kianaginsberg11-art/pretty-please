@@ -1,5 +1,6 @@
 "use server";
 
+import { track } from "@/lib/analytics";
 import { revalidatePath } from "next/cache";
 import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -28,6 +29,7 @@ export async function sendMessage(conversationId: string, body: string): Promise
     return { error: error.code === "42501" ? `${error.message.replace(/\.$/, "")}.` : "That didn't send. Try again." };
   }
   await supabase.rpc("mark_conversation_read", { p_conversation_id: conversationId });
+  await track("message_sent", { length_bucket: text.length < 50 ? "short" : text.length < 300 ? "medium" : "long" }, viewer.id);
   revalidatePath("/inbox", "layout");
   revalidatePath("/pro/inbox", "layout");
   return { message: data as ThreadMessage };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { track } from "@/lib/analytics";
 import { SearchX, SlidersHorizontal, X } from "lucide-react";
 import { LOCATION_KIND_LABEL, LOCATION_KINDS } from "@pp/core";
 import { CategoryRow } from "@/components/explore/category-row";
@@ -16,6 +17,10 @@ type SP = { q?: string; category?: string; sort?: string; price?: string; rating
 
 const PRICES = ["25", "50", "75", "100", "150"];
 const RADII = ["1", "3", "5", "10", "25"];
+
+function chips_count(sp: SP): number {
+  return ["price", "rating", "where", "radius", "verified", "available"].filter((k) => sp[k as keyof SP]).length;
+}
 
 function pick<T extends string>(value: string | undefined, allowed: readonly T[]): T | undefined {
   return allowed.includes(value as T) ? (value as T) : undefined;
@@ -51,6 +56,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     offset: (page - 1) * PAGE_SIZE,
   });
 
+  if (page === 1) {
+    await track("search_performed", { category: category?.slug ?? null, has_query: Boolean(q), sort, results: total, filters: chips_count(sp) }, viewer?.id);
+  }
   const current: Record<string, string | undefined> = { q: q || undefined, category: category?.slug, sort: sort === "recommended" ? undefined : sort, price, rating, where, radius, verified: verified ? "1" : undefined, available };
   const href = (changes: Record<string, string | undefined>) => {
     const p = new URLSearchParams();

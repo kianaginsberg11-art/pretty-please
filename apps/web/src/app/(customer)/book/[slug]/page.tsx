@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { track } from "@/lib/analytics";
 import type { PriceType } from "@pp/core";
 import { BookingFlow, type FlowService } from "@/components/booking/booking-flow";
 import { BackLink } from "@/components/pro/back-link";
@@ -46,6 +47,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
     prep_notes: s.prep_notes,
     addons: ((s.service_addons ?? []) as { id: string; name: string; price_cents: number; duration_min: number; is_active: boolean }[]).filter((a) => a.is_active),
   }));
+  if (flow.length) await track("booking_started", { technician_id: tp.id }, viewer.id);
   const pol = policy as { free_until_hours: number; description: string | null } | null;
 
   return (

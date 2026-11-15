@@ -15,7 +15,13 @@ create table if not exists auth.users (
   email              text,
   raw_user_meta_data jsonb default '{}'::jsonb,
   email_confirmed_at timestamptz,
-  created_at         timestamptz default now()
+  created_at         timestamptz default now(),
+  -- Columns the demo seed fills, as in Supabase Auth.
+  instance_id        uuid,
+  aud                text,
+  role               text,
+  encrypted_password text,
+  updated_at         timestamptz default now()
 );
 
 create or replace function auth.uid() returns uuid language sql stable as $$

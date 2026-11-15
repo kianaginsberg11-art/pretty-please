@@ -46,3 +46,12 @@ for f in "$ROOT"/supabase/tests/[1-9]*.sql; do
   echo "→ $(basename "$f")"
   "${PSQL[@]}" -o /dev/null -f "$f" 2>&1 | sed -e 's/^psql:[^ ]* NOTICE:  /  /' -e 's/^NOTICE:  /  /'
 done
+
+echo "→ seed-demo.sql (run twice: it must be safe to re-run)"
+"${PSQL[@]}" -o /dev/null -f "$ROOT/supabase/seed-demo.sql"
+"${PSQL[@]}" -o /dev/null -f "$ROOT/supabase/seed-demo.sql"
+"${PSQL[@]}" -At -c "select case when (select count(*) from public.technician_profiles tp join public.users u on u.id = tp.user_id where u.is_demo and tp.approval_status = 'approved') = 4
+                                  and (select count(*) from public.reviews r join public.users u on u.id = r.customer_id where u.is_demo) = 8
+                             then '  demo seed: 4 approved demo technicians with 8 reviews, all flagged'
+                             else 'FAIL demo seed' end" | tee /dev/stderr | grep -q FAIL && exit 1
+echo "Demo seed checks passed."

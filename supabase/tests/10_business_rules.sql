@@ -309,7 +309,7 @@ commit;
 -- ---------------------------------------------------------------------------
 begin;
 set local role anon;
-insert into public.analytics_events (anon_id, name) values ('visitor-1', 'landing_page_viewed');
+insert into public.analytics_events (anon_id, name) values ('visitor-1', 'search_performed');
 select test.throws($$ insert into public.analytics_events (anon_id, name, is_synthetic) values ('v', 'search_performed', true) $$,
                    'clients cannot write synthetic analytics rows', '42501');
 commit;

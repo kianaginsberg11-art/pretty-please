@@ -1,5 +1,6 @@
 "use server";
 
+import { track } from "@/lib/analytics";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/forms/fields";
@@ -10,7 +11,7 @@ const OK_CODES = new Set(["22023", "55000", "P0002", "23505", "42501"]);
 const msg = (e: { code?: string; message: string }) => (e.code && OK_CODES.has(e.code) ? `${e.message.replace(/\.$/, "")}.` : "That didn't save. Try again.");
 
 export async function saveReview(bookingId: string, reviewId: string | null, _prev: FormState, fd: FormData): Promise<FormState> {
-  await requireViewer(`/bookings/${bookingId}/review`);
+  const viewer = await requireViewer(`/bookings/${bookingId}/review`);
   const values = {
     rating: String(fd.get("rating") ?? ""),
     body: String(fd.get("body") ?? ""),
@@ -28,6 +29,7 @@ export async function saveReview(bookingId: string, reviewId: string | null, _pr
     ? await supabase.rpc("update_my_review", { p_review_id: reviewId, p_rating: rating, p_body: values.body, p_anonymous: Boolean(values.anonymous) })
     : await supabase.rpc("submit_review", { p_booking_id: bookingId, p_rating: rating, p_body: values.body, p_anonymous: Boolean(values.anonymous), p_confirmed: true });
   if (error) return { error: msg(error), values };
+  if (!reviewId) await track("review_submitted", { rating, anonymous: Boolean(values.anonymous), has_text: values.body.trim().length > 0 }, viewer.id);
   revalidatePath("/t/[slug]", "page");
   revalidatePath(`/bookings/${bookingId}`);
   redirect(`/bookings/${bookingId}?done=reviewed`);
