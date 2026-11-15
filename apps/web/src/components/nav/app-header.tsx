@@ -95,7 +95,7 @@ export function AppHeader({
                 </form>
               ) : null}
               <Link
-                href="/notifications"
+                href={role === "technician" ? "/pro/notifications" : "/notifications"}
                 aria-label={badges.notifications ? `Notifications, ${badges.notifications} unread` : "Notifications"}
                 className="relative grid size-11 place-items-center rounded-full text-ink hover:bg-surface-muted"
               >

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { runExtraJobs } from "@/lib/cron-extra";
 import { createServiceClient } from "@/lib/supabase/server";
 
 /**
@@ -17,8 +18,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Not allowed" }, { status: 401 });
   }
   const supabase = createServiceClient();
-  const { data: jobs, error } = await supabase.rpc("run_booking_jobs");
+  const { data: jobs, error } = await supabase.rpc("run_scheduled_jobs");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  const extra = await import("@/lib/cron-extra").then((m) => m.runExtraJobs(supabase)).catch(() => ({}));
+  const extra = await runExtraJobs(supabase);
   return NextResponse.json({ ok: true, jobs, ...extra });
 }

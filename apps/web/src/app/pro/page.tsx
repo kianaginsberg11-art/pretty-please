@@ -7,6 +7,7 @@ import { SubmitApplication } from "@/components/pro/submit-button";
 import { EmptyState, PageTitle } from "@/components/ui/states";
 import { requireViewer } from "@/lib/auth";
 import { getMyTechnician } from "@/lib/pro";
+import { ApprovedDashboard } from "@/components/pro/dashboard";
 
 export const metadata = { title: "Dashboard" };
 
@@ -23,6 +24,7 @@ const STEPS: { key: ChecklistKey; href: string; title: string; body: string }[] 
 export default async function DashboardPage() {
   const viewer = await requireViewer("/pro");
   const tech = (await getMyTechnician(viewer.id))!;
+  if (tech.status === "approved") return <ApprovedDashboard firstName={viewer.firstName} tech={tech} />;
   const done = STEPS.filter((s) => tech.checklist[s.key]).length;
   const canSubmit = tech.status === "draft" || tech.status === "rejected";
 
@@ -30,8 +32,8 @@ export default async function DashboardPage() {
     <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
       <section aria-labelledby="setup-title" className="flex flex-col gap-5">
         <PageTitle
-          title={tech.status === "approved" ? `Hi, ${viewer.firstName}` : "Get bookable"}
-          subtitle={tech.status === "approved" ? tech.displayName : `${done} of ${STEPS.length} steps done`}
+          title="Get bookable"
+          subtitle={`${done} of ${STEPS.length} steps done`}
         />
         <StatusBanner status={tech.status} reason={tech.statusReason} slug={tech.slug} />
         <h2 id="setup-title" className="sr-only">

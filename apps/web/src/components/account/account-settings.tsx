@@ -41,7 +41,8 @@ export function AccountSettings({ viewer }: { viewer: Viewer }) {
         <h2 id="settings-title" className="mb-2 text-sm font-medium text-ink-muted">Settings</h2>
         <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
           <Row href="/settings/community" label="College community" value={viewer.collegeName ?? "Not affiliated"} />
-          {isCustomer ? <Row href="/settings/preferences" label="Services and notifications" /> : null}
+          {isCustomer ? <Row href="/settings/preferences" label="Services you like" /> : null}
+          <Row href="/settings/notifications" label="Email notifications" />
           <Row href="/legal/privacy" label="Privacy Policy" />
           <Row href="/legal/terms" label="Terms of Service" />
         </ul>
