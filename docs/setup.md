@@ -94,7 +94,46 @@ Admins can't be created from the app, by design.
 | Any time | Apple sign-in | Needs an Apple Developer membership. Supabase → Auth → Providers → Apple, then add `apple` to `NEXT_PUBLIC_AUTH_PROVIDERS`. |
 | Before launch | Custom email sender | Supabase's built-in email is rate-limited and for testing only. Add your SMTP (Resend/Postmark) under Auth → SMTP Settings so confirmation and reset emails come from your domain. |
 | When you add a second city | Geocoding | Distance is measured from each college's coordinates today; a Mapbox or Google Places key (`GEOCODING_API_KEY`) would add "near me" and address search. |
-| Phase 2 | Stripe | Connect (Express) + Billing. Webhook to `/api/stripe/webhook` → `STRIPE_*` vars. |
+
+## 6. Payments (Stripe)
+
+Everything below is optional until you're ready to take cards. Without Stripe keys, or with
+**Card payments in the app** off, every booking uses the pilot setup.
+
+1. **Stripe account.** Create one at stripe.com. Stay in **test mode** for all of this.
+2. **Connect.** Dashboard → Connect → Get started → choose **Express** accounts and the
+   **marketplace / platform collects payments** model. Fill in the platform profile and branding
+   (technicians see it during onboarding).
+3. **Keys.** Developers → API keys → copy the secret key into `STRIPE_SECRET_KEY` (starts `sk_test_`).
+4. **Webhooks.** Developers → Webhooks → add two endpoints, both pointing at
+   `https://<your-site>/api/stripe/webhook`:
+   - **Your account** events: `checkout.session.completed`, `checkout.session.expired`,
+     `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`,
+     `charge.refunded`, `refund.created`, `refund.updated`, `refund.failed`,
+     `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`,
+     `invoice.paid`, `invoice.payment_failed`. Its signing secret → `STRIPE_WEBHOOK_SECRET`.
+   - **Connected accounts** events: `account.updated`, `payout.created`, `payout.paid`,
+     `payout.failed`. Its signing secret → `STRIPE_CONNECT_WEBHOOK_SECRET`.
+5. **Customer emails.** Settings → Customer emails: turn on successful payment and refund receipts.
+   Settings → Billing → Subscriptions and emails: turn on failed-payment emails and Smart Retries.
+6. **Local testing.** `stripe listen --forward-to localhost:3000/api/stripe/webhook --forward-connect-to localhost:3000/api/stripe/webhook`
+   prints a signing secret; put it in both webhook variables. Use card `4242 4242 4242 4242` to pay
+   and `4000 0000 0000 0002` to see a decline.
+7. **Switch it on.** Admin → Settings → Payments → **Card payments in the app**. Technicians then
+   see "Set up payouts with Stripe" under Pro → Profile → Card payments and payouts.
+8. **Test checklist before live mode** (the brief asks for payment testing and a compliance review
+   before enabling): onboard a test technician; book, pay a deposit, pay the balance; cancel on time
+   (full refund) and late (deposit kept); let a payment hold expire; settle a dispute with a partial
+   refund; subscribe during a trial, cancel and restore renewal, update the card; check Earnings and
+   Admin → Finance match the Stripe dashboard.
+9. **Going live.** Activate your Stripe account, repeat steps 2–5 in live mode, swap in live keys and
+   secrets, and redeploy. The fee settings (Admin → Settings) default to passing on Stripe's standard
+   2.9% + 30¢; Pretty Please's own fee is 0% until you change it.
+10. **Subscriptions.** The price and grace period are in Admin → Settings. **Require a subscription
+    to take bookings** stays off until you decide to charge; trials and reminders run either way.
+
+`tools/stripe-stand-in` is a local imitation of the parts of Stripe the app uses, for automated tests
+in places that can't reach Stripe. Never point a real deployment at it.
 
 ## Where the rules live
 
@@ -106,6 +145,11 @@ Admins can't be created from the app, by design.
 | Technicians edit only their own listings | RLS policies in `0700_rls.sql` |
 | Only admins approve technicians, always audit-logged | `admin_set_technician_status()` |
 | Free trial once per person, starting at approval | `trial_grants` + `after_technician_status_change` |
+| Bookings confirm only when Stripe says they're paid | `record_checkout_paid()` (service role, from the webhook) |
+| Refund amounts follow the frozen cancellation policy | `private.cancellation_refund()`; mirrored in `packages/core/src/payments.ts` |
+| Money on a booking is set only by the system | `protect_booking_money` trigger; payments readable but not writable by members |
+| Each Stripe event is handled once | `stripe_events` + `stripe_begin_event()` |
+| Who stays bookable when subscriptions are enforced | `private.subscription_allows_booking()` in `is_technician_bookable()` |
 | Licenses optional and self-reported unless an admin verifies | `guard_credential` trigger, `admin_review_credential()` |
 | Technicians submit only a complete application | `application_checklist()` + `submit_technician_application()` |
 | Weekly hours never overlap | `availability_rules_no_overlap` exclusion constraint |

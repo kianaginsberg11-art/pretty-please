@@ -6,8 +6,44 @@ calendar and bookings in one place.
 
 ## Status
 
-**Phase 1 is feature-complete** (milestones 1–12). Payments stay off-platform under the disclosed pilot;
-Stripe arrives in Phase 2.
+**Phase 2 is built** (milestones 13–18): card payments through Stripe Connect, deposits, refunds,
+technician earnings, subscriptions through Stripe Billing, instant booking and finance reporting.
+Everything ships switched off: until an admin turns on **Card payments in the app** (and Stripe keys
+are set), every booking stays on the Phase 1 pilot where clients pay technicians directly, and
+subscription enforcement stays off until an admin turns it on. See `docs/setup.md` → Payments.
+
+**Milestone 18 — Booking automation and reporting**: instant booking (open times book without
+waiting; card bookings go straight to payment), payment-due reminders, unpaid holds released
+automatically with their checkout closed, admin Finance (collected, refunded, fees, paid to
+technicians, card vs direct, recurring revenue, trial conversion, refunds that need a look) with
+date and college filters and a payments CSV, and new analytics: published services, accepted,
+gross booking volume, repeat-client bookings and paying technicians.
+
+**Milestone 17 — Subscriptions** (acceptance test H): the one-month trial starts at approval, once per
+person; the Subscription page shows the exact start and end, days left, price, card and next charge.
+Adding a card starts a Stripe subscription whose first charge is the day the trial ends. Cancel or
+restore renewal, update the card, payment history with invoice links. Failed payments get a grace
+period (7 days by default) before new bookings stop; when a plan ends, profile, reviews, history and
+appointments all stay. Admins see every plan, extend trials (capped, audited) and set the price,
+grace period and enforcement switch.
+
+**Milestone 16 — Earnings**: card payments, refunds, fees and net earnings by period, from payment
+records only; each payment with its fee; payouts reported by Stripe; CSV download.
+
+**Milestone 15 — Refunds**: refunds follow the policy frozen on the booking: technicians cancelling
+and on-time cancellations get everything back, a late client cancellation keeps the deposit. Refunds
+go to Stripe at once and are retried by the scheduled job; admins can refund part or all of a
+booking, refund when settling a dispute, and retry a refund Stripe refused. Payments that arrive
+after a slot was released are refunded automatically.
+
+**Milestone 14 — Checkout and deposits**: technicians who take cards ask for the service deposit (or
+the full price) by Stripe Checkout once they accept; the webhook confirms the booking. The booking
+shows the deposit, what's left, refund terms and payment history; the rest can be paid by card or
+marked paid in person. Card fees are frozen on each booking; clients never pay a booking fee.
+
+**Milestone 13 — Payouts**: Stripe Connect Express onboarding from the Pro area, live status of what
+Stripe still needs, the Stripe dashboard link, a switch for taking cards, and signed, idempotent
+webhooks. Card details and bank details never touch Pretty Please.
 
 **Milestone 12 — Analytics and hardening**: product events (no search terms or message text are
 stored), admin Analytics with date and college filters and daily charts, demo-data seed that is
@@ -76,20 +112,20 @@ where, distance, availability, verified) and sorts, and Saved technicians.
 
 **Milestone 1 — Foundations**: monorepo, full Phase 1 schema with RLS and triggers, design system, app shells.
 
-Tests: 59 unit tests (booking rules, prices, open-time math across daylight saving, notification
-wording) and 324 database rule tests plus a demo-seed check. Every milestone also runs end to end in a
+Tests (Phase 1 and 2 together): 78 unit tests and 397 database rule tests plus a demo-seed check. Every milestone also runs end to end in a
 real browser against Supabase Auth, PostgREST and a storage stand-in, at phone and desktop sizes:
 17 steps for accounts, 18 for the technician application, 18 for admin tools, 16 for discovery and
 booking (including two clients requesting the same time at once), and 11 for messaging, reviews,
-notifications and email. All 80 pass together on a fresh database with the content security policy on.
+notifications and email, and 18 for payments, refunds, earnings, instant booking and subscriptions
+(against `tools/stripe-stand-in`, a local Stripe stand-in, since tests can't reach Stripe). All 98 pass
+together with the content security policy on.
 
 Acceptance tests from the spec: A (only approved technicians are bookable) · B (application and
 open times) · C (accounts and roles) · D (each change notifies once) · E (no double booking) ·
 F (verified reviews) · G (messaging privacy) · I (owners edit only their listings) · J (expiry) ·
 K (no horizontal scrolling on phones) · L (audited admin actions) are each covered by the database
-tests and the browser runs. H (paid subscriptions) is Phase 2.
-
-Next: Phase 2 (Stripe Connect checkout and deposits, refunds, technician subscriptions).
+tests and the browser runs, and H (subscription trial) is covered by `98_subscriptions.sql` and the
+Phase 2 browser run.
 
 ## Quick start
 

@@ -50,13 +50,19 @@ describe("platform settings", () => {
     requestTtlHours: "24",
     paymentTtlHours: "12",
     minNoticeMinutes: "120",
-    pilotOffPlatformPayments: true,
+    cardPaymentsEnabled: true,
+    platformFeePercent: "0",
+    processingFeePercent: "2.9%",
+    processingFeeFixed: "0.30",
+    graceDays: "7",
   };
   it("converts the form to stored values", () => {
     const s = platformSettingsSchema.parse(good);
     expect(s.subscriptionPrice).toBe(500);
     expect(s.reminderDays).toEqual([7, 3, 1]);
     expect(s.trialMonths).toBe(1);
+    expect(s.processingFeePercent).toBe(290);
+    expect(s.processingFeeFixed).toBe(30);
   });
   it("rejects values outside the allowed range", () => {
     const r = platformSettingsSchema.safeParse({ ...good, paymentTtlHours: "100", trialMonths: "1.5", subscriptionPrice: "five" });

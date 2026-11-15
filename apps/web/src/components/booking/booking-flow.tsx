@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { clsx } from "clsx";
 import { Clock } from "lucide-react";
-import { formatCents, formatDuration, formatPrice, LOCATION_KIND_LABEL, PILOT_DISCLOSURE, type PriceType } from "@pp/core";
+import { amountDueUpFront, CARD_DISCLOSURE, formatCents, formatDuration, formatPrice, LOCATION_KIND_LABEL, MIN_CARD_PAYMENT_CENTS, PILOT_DISCLOSURE, refundTerms, type PriceType } from "@pp/core";
 import { loadSlots, requestBooking } from "@/app/booking-actions";
 import { CheckboxField, FormMessage, SubmitButton, TextAreaField, keepChoice, type FormState } from "@/components/forms/fields";
 import { SlotPicker } from "@/components/booking/slot-picker";
@@ -26,18 +26,24 @@ export function BookingFlow({
   locations,
   timezone,
   policy,
-  pilot,
+  takesCards,
+  instant,
   initialServiceId,
   ttlHours,
+  payHours,
 }: {
   technicianName: string;
   services: FlowService[];
   locations: { id: string; label: string; kind: string }[];
   timezone: string;
   policy: { hours: number; description: string | null };
-  pilot: boolean;
+  /** The technician takes card payments in the app. */
+  takesCards: boolean;
+  /** Instant booking: no waiting for the technician to accept. */
+  instant: boolean;
   initialServiceId: string | null;
   ttlHours: number;
+  payHours: number;
 }) {
   const [state, action] = useActionState<FormState, FormData>(requestBooking, {});
   const v = state.values ?? {};
@@ -69,6 +75,9 @@ export function BookingFlow({
   const chosenAddons = service?.addons.filter((a) => addonIds.includes(a.id)) ?? [];
   const total = (service?.price_cents ?? 0) + chosenAddons.reduce((n, a) => n + a.price_cents, 0);
   const minutes = (service?.duration_min ?? 0) + chosenAddons.reduce((n, a) => n + a.duration_min, 0);
+  const dueNow = service ? amountDueUpFront(total, service.deposit_cents) : 0;
+  // Mirrors request_booking: card payments need at least $1 to charge.
+  const card = takesCards && dueNow >= MIN_CARD_PAYMENT_CENTS;
   const e = state.fieldErrors ?? {};
   const when = startsAt
     ? `${new Date(startsAt).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: timezone })} at ${new Date(startsAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: timezone })}`
@@ -175,28 +184,40 @@ export function BookingFlow({
             <p className="text-sm text-ink-muted">Choose a service.</p>
           )}
           {service && service.price_type !== "fixed" ? <p className="mt-3 text-xs text-ink-muted">The final price is confirmed with your technician.</p> : null}
-          {service?.deposit_cents ? <p className="mt-2 text-xs text-ink-muted">{technicianName} asks for a {formatCents(Math.min(service.deposit_cents, total))} deposit, paid to them directly.</p> : null}
+          {service && card ? (
+            <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3 text-sm">
+              <p className="flex justify-between gap-3 font-medium"><span>{dueNow < total ? "Deposit by card" : "Pay by card"}</span><span>{formatCents(dueNow)}</span></p>
+              {dueNow < total ? <p className="flex justify-between gap-3 text-ink-muted"><span>Rest, at or after your appointment</span><span>{formatCents(total - dueNow)}{service.price_type === "fixed" ? "" : "+"}</span></p> : null}
+              <p className="text-xs text-ink-muted">{instant ? `Pay within ${payHours} ${payHours === 1 ? "hour" : "hours"} of booking to confirm.` : `You pay after ${technicianName} accepts.`}</p>
+            </div>
+          ) : service?.deposit_cents ? (
+            <p className="mt-2 text-xs text-ink-muted">{technicianName} asks for a {formatCents(Math.min(service.deposit_cents, total))} deposit, paid to them directly.</p>
+          ) : null}
           {service?.prep_notes ? <p className="mt-2 text-xs text-ink-muted">Before you come: {service.prep_notes}</p> : null}
         </div>
         <div className="rounded-card border border-line bg-surface p-5 text-sm">
-          <h2 className="mb-1 font-semibold">Cancellation</h2>
-          <p className="text-ink-muted">Free cancellation until {policy.hours} hours before your appointment.</p>
-          {pilot ? (
-            <>
-              <h2 className="mt-3 mb-1 font-semibold">Payment</h2>
-              <p className="text-ink-muted">{PILOT_DISCLOSURE.short}</p>
-            </>
-          ) : null}
+          <h2 className="mb-1 font-semibold">{card ? "Cancellations and refunds" : "Cancellation"}</h2>
+          <p className="text-ink-muted">
+            {card && service ? refundTerms({ freeUntilHours: policy.hours, depositCents: service.deposit_cents, totalCents: total }) : `Free cancellation until ${policy.hours} hours before your appointment.`}
+          </p>
+          <h2 className="mt-3 mb-1 font-semibold">Payment</h2>
+          <p className="text-ink-muted">{card ? CARD_DISCLOSURE.customer : PILOT_DISCLOSURE.short}</p>
           <div className="mt-3">
             <CheckboxField name="agree" defaultChecked={v.agree === "on"} error={e.agree}>
-              I understand the cancellation policy{pilot ? " and that I pay my technician directly" : ""}.
+              {card ? "I understand the cancellation and refund policy." : "I understand the cancellation policy and that I pay my technician directly."}
             </CheckboxField>
           </div>
         </div>
-        <SubmitButton pendingLabel="Sending request…" disabled={!service || !startsAt}>
-          Request booking
+        <SubmitButton pendingLabel={instant ? "Booking…" : "Sending request…"} disabled={!service || !startsAt}>
+          {instant ? "Book now" : "Request booking"}
         </SubmitButton>
-        <p className="text-center text-xs text-ink-muted">You won&apos;t be charged. {technicianName} has {ttlHours} {ttlHours === 1 ? "hour" : "hours"} to respond.</p>
+        <p className="text-center text-xs text-ink-muted">
+          {instant
+            ? card
+              ? `You won't be charged yet. Next you'll pay ${service ? formatCents(dueNow) : "the amount due"} by card to confirm.`
+              : `${technicianName} takes instant bookings, so you're confirmed right away.`
+            : `You won't be charged yet. ${technicianName} has ${ttlHours} ${ttlHours === 1 ? "hour" : "hours"} to respond.`}
+        </p>
       </aside>
     </form>
   );

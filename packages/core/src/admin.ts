@@ -116,6 +116,19 @@ export function parseReminderDays(input: string): number[] | null {
   return [...new Set(nums)].sort((a, b) => b - a);
 }
 
+/** "2.9" (percent) → 290 basis points. */
+export function percentToBps(label: string, max: number) {
+  return z.string().transform((v, ctx) => {
+    const t = v.trim().replace(/%$/, "");
+    const n = Number(t);
+    if (t === "" || !Number.isFinite(n) || n < 0 || n > max || Math.round(n * 100) !== Number((n * 100).toFixed(6))) {
+      ctx.addIssue({ code: "custom", message: `${label}: enter a percentage from 0 to ${max}, like 2.9` });
+      return z.NEVER;
+    }
+    return Math.round(n * 100);
+  });
+}
+
 export const platformSettingsSchema = z.object({
   subscriptionEnforced: z.boolean(),
   subscriptionPrice: z.string().transform((v, ctx) => {
@@ -138,7 +151,18 @@ export const platformSettingsSchema = z.object({
   requestTtlHours: wholeNumber("Request expiry", 1, 168),
   paymentTtlHours: wholeNumber("Payment hold", 1, 72),
   minNoticeMinutes: wholeNumber("Minimum notice", 0, 10080),
-  pilotOffPlatformPayments: z.boolean(),
+  cardPaymentsEnabled: z.boolean(),
+  platformFeePercent: percentToBps("Pretty Please fee", 30),
+  processingFeePercent: percentToBps("Card processing", 10),
+  processingFeeFixed: z.string().transform((v, ctx) => {
+    const c = dollarsToCents(v);
+    if (c === null || Number.isNaN(c) || c < 0 || c > 500) {
+      ctx.addIssue({ code: "custom", message: "Enter an amount from 0 to 5, like 0.30" });
+      return z.NEVER;
+    }
+    return c;
+  }),
+  graceDays: wholeNumber("Grace period", 0, 30),
 });
 export type PlatformSettings = z.output<typeof platformSettingsSchema>;
 
@@ -151,7 +175,11 @@ export const SETTING_KEYS = {
   requestTtlHours: "request_ttl_hours",
   paymentTtlHours: "payment_ttl_hours",
   minNoticeMinutes: "min_notice_minutes",
-  pilotOffPlatformPayments: "pilot_off_platform_payments",
+  cardPaymentsEnabled: "card_payments_enabled",
+  platformFeePercent: "platform_fee_bps",
+  processingFeePercent: "processing_fee_bps",
+  processingFeeFixed: "processing_fee_fixed_cents",
+  graceDays: "subscription_grace_days",
 } as const satisfies Record<keyof PlatformSettings, string>;
 
 export function slugify(input: string): string {
@@ -237,6 +265,10 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "report.set_status": "Updated report",
   "setting.update": "Changed a setting",
   "cancellation_policy.set_default": "Changed default cancellation policy",
+  "booking.refund": "Refunded a booking",
+  "booking.resolve_dispute": "Settled a dispute",
+  "refund.retry": "Retried a refund",
+  "subscription.extend_trial": "Extended a free trial",
   "colleges.insert": "Added college",
   "colleges.update": "Edited college",
   "colleges.delete": "Removed college",

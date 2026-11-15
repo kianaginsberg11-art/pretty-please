@@ -2,6 +2,7 @@ import { CancellationDefaultForm, PlatformSettingsForm, type PlatformValues } fr
 import { SettingsTabs } from "@/components/admin/settings-tabs";
 import { PageTitle } from "@/components/ui/states";
 import { formatDateTime } from "@/lib/format";
+import { stripeConfigured } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Settings" };
@@ -22,7 +23,11 @@ export default async function AdminSettingsPage() {
     requestTtlHours: String(num("request_ttl_hours", 24)),
     paymentTtlHours: String(num("payment_ttl_hours", 12)),
     minNoticeMinutes: String(num("min_notice_minutes", 120)),
-    pilotOffPlatformPayments: s.get("pilot_off_platform_payments") !== false,
+    cardPaymentsEnabled: s.get("card_payments_enabled") === true,
+    platformFeePercent: String(num("platform_fee_bps", 0) / 100),
+    processingFeePercent: String(num("processing_fee_bps", 290) / 100),
+    processingFeeFixed: (num("processing_fee_fixed_cents", 30) / 100).toFixed(2),
+    graceDays: String(num("subscription_grace_days", 7)),
   };
   const lastChange = (settings ?? []).filter((r) => r.updated_by).sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
 
@@ -31,7 +36,7 @@ export default async function AdminSettingsPage() {
       <PageTitle title="Settings" subtitle={lastChange ? `Last changed ${formatDateTime(lastChange.updated_at)}. Every change is in the audit log.` : "Every change is recorded in the audit log."} />
       <SettingsTabs current="/admin/settings" />
       <div className="flex max-w-3xl flex-col gap-10">
-        <PlatformSettingsForm initial={initial} />
+        <PlatformSettingsForm initial={initial} stripeReady={stripeConfigured()} />
         <section>
           <h2 className="mb-1 font-semibold">Default cancellation policy</h2>
           <p className="mb-4 text-sm text-ink-muted">New technicians start with this. They can pick another in their settings.</p>

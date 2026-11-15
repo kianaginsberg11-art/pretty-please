@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/forms/fields";
 import { requireViewer } from "@/lib/auth";
+import { processRefunds } from "@/lib/payments";
+import { stripeConfigured } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 
 const USER_FACING = new Set(["PP409", "22023", "P0002", "42501", "55000", "54000", "23505"]);
@@ -89,7 +91,7 @@ export async function respondToBooking(id: string, accept: boolean, _prev: FormS
   const { data, error } = await supabase.rpc("respond_to_booking", { p_booking_id: id, p_accept: accept, p_reason: reason || null });
   if (error) return { error: message(error), values: { reason } };
   await track("booking_responded", { accepted: accept, expired: data === "expired" }, viewer.id);
-  done(id, "technician", data === "expired" ? "expired" : accept ? "accepted" : "declined");
+  done(id, "technician", data === "expired" ? "expired" : data === "accepted_awaiting_payment" ? "accepted_pay" : accept ? "accepted" : "declined");
 }
 
 export async function cancelBooking(id: string, side: Side, _prev: FormState, fd: FormData): Promise<FormState> {
@@ -98,6 +100,8 @@ export async function cancelBooking(id: string, side: Side, _prev: FormState, fd
   const supabase = await createClient();
   const { error } = await supabase.rpc("cancel_booking", { p_booking_id: id, p_reason: reason || null });
   if (error) return { error: message(error), values: { reason } };
+  // Refunds go out now; anything Stripe can't take right away is retried by the scheduled job.
+  if (stripeConfigured()) await processRefunds(id).catch((e) => console.error("refunds", e));
   await track("booking_cancelled", { side }, viewer.id);
   done(id, side, "cancelled");
 }
@@ -140,12 +144,15 @@ export async function reportIssue(id: string, side: Side, _prev: FormState, fd: 
 
 export async function resolveDispute(id: string, _prev: FormState, fd: FormData): Promise<FormState> {
   await requireViewer("/admin");
-  const values = { outcome: String(fd.get("outcome") ?? ""), note: String(fd.get("note") ?? "") };
+  const values = { outcome: String(fd.get("outcome") ?? ""), note: String(fd.get("note") ?? ""), refund: String(fd.get("refund") ?? "") };
   if (!values.outcome) return { fieldErrors: { outcome: "Choose an outcome" }, values };
   if (values.note.trim().length < 5) return { fieldErrors: { note: "Say what was decided" }, values };
+  const refundCents = values.refund.trim() ? Math.round(Number(values.refund.replace(/[$,\s]/g, "")) * 100) : 0;
+  if (!Number.isFinite(refundCents) || refundCents < 0) return { fieldErrors: { refund: "Enter an amount, like 20 or 12.50, or leave it empty" }, values };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("admin_resolve_dispute", { p_booking_id: id, p_outcome: values.outcome, p_note: values.note });
+  const { error } = await supabase.rpc("admin_resolve_dispute", { p_booking_id: id, p_outcome: values.outcome, p_note: values.note, p_refund_cents: refundCents });
   if (error) return { error: message(error), values };
+  if (refundCents > 0 && stripeConfigured()) await processRefunds(id).catch((e) => console.error("refunds", e));
   revalidatePath("/admin", "layout");
   refresh(id);
   redirect(`/admin/bookings/${id}?done=settled`);

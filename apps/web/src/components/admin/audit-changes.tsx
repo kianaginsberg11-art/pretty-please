@@ -25,6 +25,16 @@ const KEY_LABEL: Record<string, string> = {
   payment_ttl_hours: "Payment hold (hours)",
   min_notice_minutes: "Minimum notice (minutes)",
   pilot_off_platform_payments: "Pay technicians directly",
+  card_payments_enabled: "Card payments in the app",
+  platform_fee_bps: "Pretty Please fee (basis points)",
+  processing_fee_bps: "Card processing (basis points)",
+  processing_fee_fixed_cents: "Card processing fixed (cents)",
+  subscription_grace_days: "Grace period (days)",
+  refund_cents: "Refund (cents)",
+  paid_cents: "Paid (cents)",
+  refunded_cents: "Refunded (cents)",
+  trial_ends_at: "Trial ends",
+  days: "Days",
 };
 
 function show(v: unknown): string {

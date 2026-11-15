@@ -17,15 +17,17 @@ export async function ApprovedDashboard({ firstName, tech }: { firstName: string
   const tz = tech.timezone;
   const monthStart = new Date(zonedTime(`${localDate(now.getTime(), tz).slice(0, 7)}-01`, "00:00", tz)).toISOString();
   const weekEnd = new Date(now.getTime() + 7 * 86_400_000).toISOString();
-  const [{ data: pending }, { data: upcoming }, { data: toMark }, { data: completed }, { data: stats }, { data: unread }, { data: sub }, { data: { user } }] = await Promise.all([
+  const [{ data: pending }, { data: upcoming }, { data: toMark }, { data: completed }, { data: stats }, { data: unread }, { data: sub }, { data: { user } }, { data: awaiting }, { data: monthEarnings }] = await Promise.all([
     supabase.from("bookings").select(FIELDS).eq("technician_id", tech.id).eq("status", "pending").gt("expires_at", now.toISOString()).order("expires_at"),
     supabase.from("bookings").select(FIELDS).eq("technician_id", tech.id).eq("status", "confirmed").gt("starts_at", now.toISOString()).order("starts_at").limit(20),
     supabase.from("bookings").select(FIELDS).eq("technician_id", tech.id).eq("status", "confirmed").lt("starts_at", now.toISOString()).order("starts_at"),
     supabase.from("bookings").select("total_cents").eq("technician_id", tech.id).eq("status", "completed").gte("starts_at", monthStart),
     supabase.from("technician_stats").select("review_count, avg_rating").eq("technician_id", tech.id).maybeSingle(),
     supabase.rpc("my_unread_messages", { p_side: "technician" }),
-    supabase.from("subscriptions").select("status, trial_ends_at").eq("technician_id", tech.id).maybeSingle(),
+    supabase.from("subscriptions").select("status, trial_ends_at, stripe_subscription_id").eq("technician_id", tech.id).maybeSingle(),
     supabase.auth.getUser(),
+    supabase.from("bookings").select(FIELDS).eq("technician_id", tech.id).eq("status", "accepted_awaiting_payment").order("expires_at"),
+    supabase.rpc("my_earnings", { p_from: monthStart, p_to: new Date(now.getTime() + 60_000).toISOString() }),
   ]);
   const p = (pending ?? []) as unknown as Row[];
   const up = (upcoming ?? []) as unknown as Row[];
@@ -37,11 +39,15 @@ export async function ApprovedDashboard({ firstName, tech }: { firstName: string
   const name = (b: Row) => (b.users ? `${b.users.first_name} ${b.users.last_name.slice(0, 1)}.` : "Client");
   const unreadCount = Number(unread ?? 0);
   const trialDaysLeft = sub?.status === "trialing" && sub.trial_ends_at ? Math.ceil((Date.parse(sub.trial_ends_at) - now.getTime()) / 86_400_000) : null;
+  const unpaid = (awaiting ?? []) as unknown as Row[];
+  const cardNet = Number((monthEarnings as { net_cents?: number } | null)?.net_cents ?? 0);
 
   const tiles = [
     { label: "Requests waiting", value: String(p.length), href: "/pro/bookings" },
     { label: "Appointments this week", value: String(thisWeek), href: "/pro/calendar" },
-    { label: "Completed this month", value: formatCents(earned), href: "/pro/bookings?tab=past", note: "Paid to you directly" },
+    cardNet > 0
+      ? { label: "Card earnings this month", value: formatCents(cardNet), href: "/pro/earnings", note: earned ? `${formatCents(earned)} in completed bookings` : "After card fees" }
+      : { label: "Completed this month", value: formatCents(earned), href: "/pro/bookings?tab=past", note: tech.cardPayments ? "Booking value" : "Paid to you directly" },
     { label: "Rating", value: reviews ? `${Number(stats!.avg_rating).toFixed(1)}★` : "New", href: `/t/${tech.slug}`, note: reviews ? `${reviews} ${reviews === 1 ? "review" : "reviews"}` : "No reviews yet" },
   ];
   const attention: { key: string; icon: typeof Clock; title: string; body: string; href: string; urgent?: boolean }[] = [
@@ -53,6 +59,7 @@ export async function ApprovedDashboard({ firstName, tech }: { firstName: string
       href: `/pro/bookings/${b.id}`,
       urgent: Boolean(b.expires_at && Date.parse(b.expires_at) - now.getTime() < 3 * 3_600_000),
     })),
+    ...unpaid.map((b) => ({ key: `u${b.id}`, icon: CalendarClock, title: `Waiting for ${name(b)} to pay`, body: `${b.service_snapshot.title} · ${formatDay(b.starts_at, tz)}. The time opens up again if they haven't paid by ${formatDateTime(b.expires_at)}.`, href: `/pro/bookings/${b.id}` })),
     ...proposals.map((b) => ({ key: `r${b.id}`, icon: Repeat2, title: `${name(b)} suggested a new time`, body: `${b.service_snapshot.title}: move to ${formatDay(b.proposed_starts_at!, tz)}, ${formatClock(b.proposed_starts_at!, tz)}?`, href: `/pro/bookings/${b.id}` })),
     ...mark.map((b) => ({ key: `m${b.id}`, icon: Clock, title: `How did ${name(b)}'s appointment go?`, body: `${b.service_snapshot.title} · ${formatDay(b.starts_at, tz)}. Mark it completed or a no-show.`, href: `/pro/bookings/${b.id}` })),
     ...(unreadCount ? [{ key: "msg", icon: MessageCircle, title: `${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"}`, body: "Clients are waiting to hear back.", href: "/pro/inbox" }] : []),
@@ -64,7 +71,15 @@ export async function ApprovedDashboard({ firstName, tech }: { firstName: string
         <PageTitle title={`Hi, ${firstName}`} subtitle={tech.displayName} />
         <StatusBanner status={tech.status} reason={tech.statusReason} slug={tech.slug} />
         {trialDaysLeft !== null && trialDaysLeft <= 7 ? (
-          <p className="mt-3 rounded-card border border-line bg-surface px-4 py-3 text-sm">Your free trial ends in {trialDaysLeft} {trialDaysLeft === 1 ? "day" : "days"}. Pro stays free during the pilot; we&apos;ll tell you before anything changes.</p>
+          <p className="mt-3 rounded-card border border-line bg-surface px-4 py-3 text-sm">
+            Your free trial ends in {trialDaysLeft} {trialDaysLeft === 1 ? "day" : "days"}.{" "}
+            {sub?.stripe_subscription_id ? "Your subscription starts then." : "Add a card to keep your plan going."}{" "}
+            <Link href="/pro/subscription" className="font-medium text-blush-strong underline-offset-4 hover:underline">Manage subscription</Link>
+          </p>
+        ) : sub && ["grace", "past_due"].includes(sub.status) ? (
+          <p className="mt-3 rounded-card border border-warning/40 bg-[#FBF0DC] px-4 py-3 text-sm text-[#7A4F12]">
+            Your subscription payment didn&apos;t go through. <Link href="/pro/subscription" className="font-medium underline underline-offset-4">Update your card</Link>
+          </p>
         ) : null}
       </div>
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">

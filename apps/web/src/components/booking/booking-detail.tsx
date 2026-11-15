@@ -2,6 +2,13 @@ import Link from "next/link";
 import { CalendarClock, MapPin, MessageCircle } from "lucide-react";
 import {
   BOOKING_ISSUE_CHOICES,
+  CARD_DISCLOSURE,
+  PAYMENT_KIND_LABEL,
+  PAYMENT_STATUS_LABEL,
+  cancellationRefundCents,
+  cardFeeCents,
+  refundTerms,
+  summarizePayments,
   formatCents,
   formatDuration,
   freeCancellationEnds,
@@ -14,6 +21,7 @@ import {
 import { StatusPill } from "@/components/ui/badges";
 import { ButtonLink } from "@/components/ui/button";
 import { CancelControls, IssueControls, NewTimeAnswer, OutcomeControls, RescheduleControls, RespondControls } from "@/components/booking/booking-controls";
+import { MarkBalancePaid, PayButton } from "@/components/payments/payment-controls";
 import type { BookingDetailData } from "@/lib/bookings";
 import { formatClock, formatDateTime, formatWhen } from "@/lib/format";
 
@@ -40,6 +48,11 @@ function who(d: BookingDetailData, actor: string): string {
 
 const DONE: Record<string, string> = {
   accepted: "Accepted. Your client has been told it's confirmed.",
+  accepted_pay: "Accepted. Your client has been asked to pay; the booking confirms as soon as they do.",
+  paid: "Payment received. You're booked!",
+  processing: "We're confirming your payment with Stripe. This page updates in a moment; refresh if it doesn't.",
+  refunding: "This booking was no longer available when your payment went through, so we've sent the money straight back.",
+  balance: "Marked as paid in person.",
   declined: "Declined. Your client has been told.",
   expired: "This request expired before you answered, so the time is free again.",
   cancelled: "Cancelled. We've let the other person know.",
@@ -73,11 +86,29 @@ export function BookingDetail({
   const issueOpen = started && now <= Date.parse(d.ends_at) + ISSUE_WINDOW_DAYS * 86_400_000 && ["confirmed", "completed", "no_show", "disputed"].includes(d.status) && !d.hasOpenReport;
   const late = d.side === "customer" && d.status === "confirmed" && isLateCancellation(d.starts_at, d.policy.free_until_hours, now);
   const freeUntil = freeCancellationEnds(d.starts_at, d.policy.free_until_hours).toISOString();
+  const card = d.payment_mode === "stripe";
+  const money = summarizePayments(d.money.payments, d.total_cents);
+  const balance = card && ["confirmed", "completed"].includes(d.status) && !d.money.balance_settled_at && money.refunded === 0 ? Math.max(0, d.total_cents - money.paid) : 0;
+  const owed = d.status === "accepted_awaiting_payment" ? Math.max(0, d.money.amount_due_cents - money.net) : 0;
+  const refundPreview = card && d.side === "customer" && ["confirmed", "pending", "accepted_awaiting_payment"].includes(d.status)
+    ? cancellationRefundCents({ paidCents: money.paid, refundedCents: money.refunded, depositCents: d.deposit_cents, side: "customer", status: d.status as "confirmed", late })
+    : 0;
+  const cancelWarning = (() => {
+    if (d.side === "technician") return card && money.net > 0 ? `${d.customer.firstName} gets a full refund of ${formatCents(money.net)} and is told right away. Cancelling often can affect your listing.` : `${d.customer.firstName} will be told right away. Cancelling often can affect your listing.`;
+    if (card && money.net > 0) {
+      const kept = money.net - refundPreview;
+      return late
+        ? `Free cancellation ended ${formatDateTime(freeUntil)}. ${refundPreview > 0 ? `You'll get ${formatCents(refundPreview)} back` : "You won't get a refund"}${kept > 0 ? `; your ${formatCents(kept)} deposit isn't refunded.` : "."}`
+        : `You'll get a full refund of ${formatCents(refundPreview)} to your card.`;
+    }
+    return late ? `Free cancellation ended ${formatDateTime(freeUntil)}. You can still cancel, but it'll show as a late cancellation.` : null;
+  })();
   const messageHref = d.side === "customer" ? `/inbox/new?technician=${d.technician.id}&booking=${d.id}` : `/pro/inbox/new?customer=${d.customer.id}&booking=${d.id}`;
 
   const explainer: Partial<Record<BookingStatus, string>> = d.side === "customer"
     ? {
-        pending: `Waiting for ${other} to respond.${d.expires_at ? ` The request expires ${formatDateTime(d.expires_at)} if they don't.` : ""}`,
+        pending: `Waiting for ${other} to respond.${d.expires_at ? ` The request expires ${formatDateTime(d.expires_at)} if they don't.` : ""}${card ? " You won't be charged until they accept." : ""}`,
+        accepted_awaiting_payment: `${other} accepted. Pay ${formatCents(owed)} by ${d.expires_at ? formatDateTime(d.expires_at) : "the deadline"} to confirm, or the time is released.`,
         confirmed: future ? "You're booked. See you there!" : "Hope it went well.",
         declined: `${other} couldn't take this booking.`,
         expired: `${other} didn't respond in time, so the request expired. You weren't charged.`,
@@ -87,8 +118,9 @@ export function BookingDetail({
         disputed: "An issue was reported. A Pretty Please admin is looking into it.",
       }
     : {
-        pending: `${other} is waiting for your answer.${d.expires_at ? ` Respond by ${formatDateTime(d.expires_at)} or it expires.` : ""}`,
-        confirmed: future ? "Confirmed. Your client has the address and your payment details." : "Mark how it went once you're done.",
+        pending: `${other} is waiting for your answer.${d.expires_at ? ` Respond by ${formatDateTime(d.expires_at)} or it expires.` : ""}${card ? ` If you accept, ${other} pays ${formatCents(d.money.amount_due_cents)} by card to confirm.` : ""}`,
+        accepted_awaiting_payment: `Waiting for ${other} to pay ${formatCents(d.money.amount_due_cents)}.${d.expires_at ? ` If they haven't by ${formatDateTime(d.expires_at)}, the time opens up again.` : ""}`,
+        confirmed: future ? (card ? "Confirmed and paid. Your client has the address." : "Confirmed. Your client has the address and your payment details.") : "Mark how it went once you're done.",
         declined: "You declined this request.",
         expired: "This request expired before it was answered.",
         cancelled: d.cancelledByMe ? "You cancelled this booking." : `${other} cancelled this booking.`,
@@ -122,6 +154,15 @@ export function BookingDetail({
           {explainer[d.status] ? <p className="text-sm text-ink-muted">{explainer[d.status]}</p> : null}
           {d.cancel_reason && d.status === "cancelled" ? <p className="text-sm text-ink-muted">Reason: “{d.cancel_reason}”</p> : null}
           {d.status === "cancelled" && d.cancel_late ? <p className="text-sm text-ink-muted">Cancelled inside the free-cancellation window.</p> : null}
+          {card && (money.refunded || money.refundPending || money.refundFailed) ? (
+            <p className="text-sm font-medium">
+              {money.refunded ? `${formatCents(money.refunded)} refunded to ${d.side === "customer" ? "your" : "the client's"} card.` : ""}
+              {money.refundPending ? ` ${formatCents(money.refundPending)} refund on its way.` : ""}
+              {money.refundFailed ? ` A ${formatCents(money.refundFailed)} refund needs a second try; Pretty Please is on it.` : ""}
+            </p>
+          ) : card && d.status === "cancelled" && d.money.refund_due_cents === 0 && money.paid > 0 ? (
+            <p className="text-sm text-ink-muted">No refund: the deposit is kept for cancellations inside the free-cancellation window.</p>
+          ) : null}
         </header>
 
         {d.proposed_starts_at && d.status === "confirmed" ? (
@@ -135,6 +176,25 @@ export function BookingDetail({
 
         <section aria-label="Actions" className="flex flex-col gap-3">
           {d.side === "technician" && d.status === "pending" ? <RespondControls id={d.id} clientName={d.customer.firstName} /> : null}
+          {d.side === "customer" && d.status === "accepted_awaiting_payment" && owed > 0 ? (
+            <div className="flex flex-col gap-3 rounded-card border-2 border-blush-strong/50 bg-surface p-4">
+              <p className="font-medium">Pay {formatCents(owed)} {d.money.amount_due_cents < d.total_cents ? "deposit " : ""}to confirm{d.expires_at ? ` by ${formatDateTime(d.expires_at)}` : ""}.</p>
+              <PayButton bookingId={d.id} label={`Pay ${formatCents(owed)}`} />
+              <p className="text-xs text-ink-muted">Secure checkout by Stripe. {refundTerms({ freeUntilHours: d.policy.free_until_hours, depositCents: d.deposit_cents, totalCents: d.total_cents })}</p>
+            </div>
+          ) : null}
+          {balance > 0 && d.side === "customer" && d.status === "confirmed" ? (
+            <div className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4">
+              <p className="text-sm">{formatCents(balance)} is left to pay. Pay it now by card, or pay {d.technician.name} at your appointment.</p>
+              <PayButton bookingId={d.id} label={`Pay ${formatCents(balance)} now`} />
+            </div>
+          ) : null}
+          {balance > 0 && d.side === "technician" ? (
+            <div className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4">
+              <p className="text-sm">{d.customer.firstName} still owes {formatCents(balance)}. They can pay it by card from their booking, or you can take it in person.</p>
+              <MarkBalancePaid bookingId={d.id} amount={formatCents(balance)} />
+            </div>
+          ) : null}
           {d.side === "technician" && d.status === "confirmed" && started ? <OutcomeControls id={d.id} /> : null}
           {reviewHref ? <ButtonLink href={reviewHref} variant={reviewLabel === "Leave a review" ? "primary" : "secondary"} className="self-start">{reviewLabel}</ButtonLink> : null}
           {extra}
@@ -149,18 +209,12 @@ export function BookingDetail({
               </ButtonLink>
             ) : null}
           </div>
-          {(d.status === "pending" && d.side === "customer") || (d.status === "confirmed" && future) ? (
+          {(["pending", "accepted_awaiting_payment"].includes(d.status) && d.side === "customer") || (d.status === "confirmed" && future) ? (
             <CancelControls
               id={d.id}
               side={d.side}
-              pending={d.status === "pending"}
-              warning={
-                late
-                  ? `Free cancellation ended ${formatDateTime(freeUntil)}. You can still cancel, but it'll show as a late cancellation.`
-                  : d.side === "technician"
-                    ? `${d.customer.firstName} will be told right away. Cancelling often can affect your listing.`
-                    : null
-              }
+              pending={d.status === "pending" || d.status === "accepted_awaiting_payment"}
+              warning={cancelWarning}
             />
           ) : null}
           {issueOpen ? <IssueControls id={d.id} side={d.side} choices={BOOKING_ISSUE_CHOICES[d.side]} /> : null}
@@ -218,6 +272,37 @@ export function BookingDetail({
             <div className="flex justify-between gap-3 border-t border-line pt-1.5 font-semibold"><dt>Total</dt><dd>{formatCents(d.total_cents)}{d.service.price_type === "fixed" ? "" : "+"}</dd></div>
             {d.deposit_cents ? <div className="flex justify-between gap-3 text-ink-muted"><dt>Deposit</dt><dd>{formatCents(d.deposit_cents)}</dd></div> : null}
           </dl>
+          {card ? (
+            <>
+              <h3 className="mt-4 mb-1 font-semibold">Card payments</h3>
+              {d.money.payments.length ? (
+                <ul className="flex flex-col gap-1">
+                  {d.money.payments.map((p) => (
+                    <li key={p.id} className="flex justify-between gap-3">
+                      <span>
+                        {PAYMENT_KIND_LABEL[p.kind]}
+                        <span className="block text-xs text-ink-muted">{PAYMENT_STATUS_LABEL[p.status]}{p.succeeded_at ? ` · ${formatDateTime(p.succeeded_at)}` : ""}</span>
+                      </span>
+                      <span className={p.kind === "refund" ? "text-success" : ""}>{p.kind === "refund" ? "−" : ""}{formatCents(p.amount_cents)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-ink-muted">{d.status === "pending" ? `${formatCents(d.money.amount_due_cents)} by card once accepted.` : "Nothing paid yet."}</p>
+              )}
+              {balance > 0 ? <p className="mt-2 flex justify-between gap-3 font-medium"><span>Left to pay</span><span>{formatCents(balance)}</span></p> : null}
+              {d.money.balance_settled_at ? <p className="mt-2 text-xs text-ink-muted">The rest was paid in person.</p> : null}
+              {d.side === "technician" && money.paid > 0 ? (
+                <dl className="mt-3 flex flex-col gap-1 border-t border-line pt-2 text-ink-muted">
+                  <div className="flex justify-between gap-3"><dt>Card fee</dt><dd>−{formatCents(d.money.payments.filter((p) => p.kind !== "refund" && p.status !== "pending" && p.status !== "failed").reduce((n, p) => n + p.application_fee_cents, 0) - d.money.payments.filter((p) => p.kind === "refund" && p.status === "succeeded").reduce((n, p) => n + p.application_fee_cents, 0))}</dd></div>
+                  <div className="flex justify-between gap-3 font-medium text-ink"><dt>You receive</dt><dd>{formatCents(money.net - (d.money.payments.filter((p) => p.kind !== "refund" && p.status !== "pending" && p.status !== "failed").reduce((n, p) => n + p.application_fee_cents, 0) - d.money.payments.filter((p) => p.kind === "refund" && p.status === "succeeded").reduce((n, p) => n + p.application_fee_cents, 0)))}</dd></div>
+                </dl>
+              ) : d.side === "technician" && d.money.fee_snapshot && d.status === "pending" ? (
+                <p className="mt-2 text-xs text-ink-muted">Card fee on {formatCents(d.money.amount_due_cents)}: {formatCents(cardFeeCents(d.money.amount_due_cents, d.money.fee_snapshot))}.</p>
+              ) : null}
+              <p className="mt-3 text-xs text-ink-muted">{d.side === "customer" ? CARD_DISCLOSURE.customer : CARD_DISCLOSURE.technician}</p>
+            </>
+          ) : null}
           {d.payment_mode === "off_platform" ? (
             <>
               <h3 className="mt-4 mb-1 font-semibold">Payment</h3>
@@ -236,8 +321,9 @@ export function BookingDetail({
         <div className="rounded-card border border-line bg-surface p-5 text-sm">
           <h2 className="mb-1 font-semibold">Cancellation policy</h2>
           <p className="text-ink-muted">
-            Free cancellation until {d.policy.free_until_hours} hours before{["pending", "confirmed"].includes(d.status) && future ? ` (${formatDateTime(freeUntil)})` : ""}.
+            Free cancellation until {d.policy.free_until_hours} hours before{["pending", "accepted_awaiting_payment", "confirmed"].includes(d.status) && future ? ` (${formatDateTime(freeUntil)})` : ""}.
           </p>
+          {card ? <p className="mt-2 text-ink-muted">{refundTerms({ freeUntilHours: d.policy.free_until_hours, depositCents: d.deposit_cents, totalCents: d.total_cents })}</p> : null}
         </div>
         {d.customer_notes ? (
           <div className="rounded-card border border-line bg-surface p-5 text-sm">

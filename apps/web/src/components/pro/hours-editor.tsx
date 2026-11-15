@@ -35,7 +35,7 @@ export function HoursEditor({
   policies,
 }: {
   initial: HoursBlock[];
-  settings: { minNotice: number; maxAdvance: number; buffer: number; policyId: string };
+  settings: { minNotice: number; maxAdvance: number; buffer: number; policyId: string; bookingMode: "request" | "instant" };
   policies: { value: string; label: string }[];
 }) {
   const [state, action] = useActionState<FormState, FormData>(saveHours, {});
@@ -121,6 +121,17 @@ export function HoursEditor({
         <SelectField label="Book up to" name="maxAdvance" defaultValue={String(settings.maxAdvance)} options={ADVANCE} hint="How far ahead." />
         <SelectField label="Gap between clients" name="buffer" defaultValue={String(settings.buffer)} options={BUFFER} />
         <SelectField label="Free cancellation until" name="policy" defaultValue={settings.policyId} options={policies} hint="Clients see this before they book." />
+        <SelectField
+          label="How clients book"
+          name="bookingMode"
+          defaultValue={settings.bookingMode}
+          options={[
+            { value: "request", label: "They request, I accept" },
+            { value: "instant", label: "Instant: open times book right away" },
+          ]}
+          hint="With instant booking, any open time in your hours can be booked without asking you."
+          className="sm:col-span-2"
+        />
       </fieldset>
       <p className="text-sm text-ink-muted">Times are Pacific time.</p>
 

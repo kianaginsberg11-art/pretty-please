@@ -43,8 +43,8 @@ export interface Transition {
 }
 
 export const TRANSITIONS: readonly Transition[] = [
-  { from: "pending", to: "confirmed", actors: ["technician"] },
-  { from: "pending", to: "accepted_awaiting_payment", actors: ["technician"] },
+  { from: "pending", to: "confirmed", actors: ["technician", "system"] },
+  { from: "pending", to: "accepted_awaiting_payment", actors: ["technician", "system"] },
   { from: "pending", to: "declined", actors: ["technician"] },
   { from: "pending", to: "expired", actors: ["system"] },
   { from: "pending", to: "cancelled", actors: ["customer"] },

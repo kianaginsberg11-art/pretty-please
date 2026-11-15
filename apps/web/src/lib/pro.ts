@@ -25,6 +25,8 @@ export interface MyTechnician {
   bufferMinutes: number;
   timezone: string;
   cancellationPolicyId: string | null;
+  bookingMode: "request" | "instant";
+  cardPayments: boolean;
 }
 
 /** The signed-in technician's own profile, including drafts. Null if they haven't started one. */
@@ -32,7 +34,7 @@ export const getMyTechnician = cache(async (userId: string): Promise<MyTechnicia
   const supabase = await createClient();
   const { data: tp, error } = await supabase
     .from("technician_profiles")
-    .select("id, display_name, business_name, headline, bio, experience, years_experience, college_id, grad_year, major, academic_year, slug, photo_path, approval_status, min_notice_minutes, max_advance_days, buffer_minutes, timezone, cancellation_policy_id")
+    .select("id, display_name, business_name, headline, bio, experience, years_experience, college_id, grad_year, major, academic_year, slug, photo_path, approval_status, min_notice_minutes, max_advance_days, buffer_minutes, timezone, cancellation_policy_id, booking_mode, card_payments")
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw new Error(`Couldn't load your Pro profile: ${error.message}`);
@@ -64,5 +66,7 @@ export const getMyTechnician = cache(async (userId: string): Promise<MyTechnicia
     bufferMinutes: tp.buffer_minutes,
     timezone: tp.timezone,
     cancellationPolicyId: tp.cancellation_policy_id,
+    bookingMode: tp.booking_mode as "request" | "instant",
+    cardPayments: tp.card_payments,
   };
 });

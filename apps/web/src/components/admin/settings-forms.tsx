@@ -12,7 +12,11 @@ export interface PlatformValues {
   requestTtlHours: string;
   paymentTtlHours: string;
   minNoticeMinutes: string;
-  pilotOffPlatformPayments: boolean;
+  cardPaymentsEnabled: boolean;
+  platformFeePercent: string;
+  processingFeePercent: string;
+  processingFeeFixed: string;
+  graceDays: string;
 }
 
 function Switch({ name, label, body, defaultChecked }: { name: string; label: string; body: string; defaultChecked: boolean }) {
@@ -33,12 +37,12 @@ function Switch({ name, label, body, defaultChecked }: { name: string; label: st
   );
 }
 
-export function PlatformSettingsForm({ initial }: { initial: PlatformValues }) {
+export function PlatformSettingsForm({ initial, stripeReady }: { initial: PlatformValues; stripeReady: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(savePlatformSettings, {});
   const v = state.values;
   const e = state.fieldErrors ?? {};
   const val = (k: keyof PlatformValues) => (v?.[k] ?? String(initial[k]));
-  const bool = (k: "subscriptionEnforced" | "pilotOffPlatformPayments") => (v ? v[k] === "true" : initial[k]);
+  const bool = (k: "subscriptionEnforced" | "cardPaymentsEnabled") => (v ? v[k] === "true" : initial[k]);
   // React resets the form after the action; keying on saved values keeps switches in sync.
   const formKey = v ? JSON.stringify(v) : "initial";
   return (
@@ -56,7 +60,10 @@ export function PlatformSettingsForm({ initial }: { initial: PlatformValues }) {
           <TextField label="Monthly price" name="subscriptionPrice" inputMode="decimal" defaultValue={val("subscriptionPrice")} error={e.subscriptionPrice} hint="In dollars. Applies to new subscriptions." />
           <TextField label="Free trial (months)" name="trialMonths" inputMode="numeric" defaultValue={val("trialMonths")} error={e.trialMonths} hint="Starts when a profile is first approved." />
         </div>
-        <TextField label="Trial reminder days" name="reminderDays" defaultValue={val("reminderDays")} error={e.reminderDays} hint="Days before the trial ends to send a reminder, like 7, 3, 1." />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField label="Trial reminder days" name="reminderDays" defaultValue={val("reminderDays")} error={e.reminderDays} hint="Days before the trial ends to send a reminder, like 7, 3, 1." />
+          <TextField label="Grace period after a failed payment (days)" name="graceDays" inputMode="numeric" defaultValue={val("graceDays")} error={e.graceDays} hint="Technicians stay bookable while Stripe retries." />
+        </div>
       </section>
 
       <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
@@ -72,11 +79,19 @@ export function PlatformSettingsForm({ initial }: { initial: PlatformValues }) {
       <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
         <h2 className="font-semibold">Payments</h2>
         <Switch
-          name="pilotOffPlatformPayments"
-          label="Clients pay technicians directly"
-          body="The pilot setup: Pretty Please doesn't handle money, and checkout shows the pilot payment notice. Turn off once card payments are set up."
-          defaultChecked={bool("pilotOffPlatformPayments")}
+          name="cardPaymentsEnabled"
+          label="Card payments in the app"
+          body={stripeReady
+            ? "When on, technicians who finish Stripe setup can take deposits and payments by card. Everyone else keeps the pilot setup, where clients pay technicians directly."
+            : "Stripe keys aren't set on this site yet (see docs/setup.md). Until they are, every booking uses the pilot setup."}
+          defaultChecked={bool("cardPaymentsEnabled")}
         />
+        <div className="grid gap-4 sm:grid-cols-3">
+          <TextField label="Pretty Please fee (%)" name="platformFeePercent" inputMode="decimal" defaultValue={val("platformFeePercent")} error={e.platformFeePercent} hint="Taken from each card payment. 0 for no fee." />
+          <TextField label="Card processing (%)" name="processingFeePercent" inputMode="decimal" defaultValue={val("processingFeePercent")} error={e.processingFeePercent} hint="Stripe's rate, passed on to technicians." />
+          <TextField label="Card processing (fixed, $)" name="processingFeeFixed" inputMode="decimal" defaultValue={val("processingFeeFixed")} error={e.processingFeeFixed} />
+        </div>
+        <p className="text-sm text-ink-muted">Fee changes apply to bookings requested afterwards. Clients never pay a booking fee.</p>
       </section>
 
       <SubmitButton pendingLabel="Saving…" className="sm:w-auto sm:self-start">

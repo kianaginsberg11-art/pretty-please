@@ -108,7 +108,11 @@ export async function savePlatformSettings(_prev: FormState, fd: FormData): Prom
     requestTtlHours: String(fd.get("requestTtlHours") ?? ""),
     paymentTtlHours: String(fd.get("paymentTtlHours") ?? ""),
     minNoticeMinutes: String(fd.get("minNoticeMinutes") ?? ""),
-    pilotOffPlatformPayments: fd.get("pilotOffPlatformPayments") === "on",
+    cardPaymentsEnabled: fd.get("cardPaymentsEnabled") === "on",
+    platformFeePercent: String(fd.get("platformFeePercent") ?? ""),
+    processingFeePercent: String(fd.get("processingFeePercent") ?? ""),
+    processingFeeFixed: String(fd.get("processingFeeFixed") ?? ""),
+    graceDays: String(fd.get("graceDays") ?? ""),
   };
   const values = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, String(v)]));
   const parsed = platformSettingsSchema.safeParse(raw);

@@ -344,12 +344,13 @@ export async function saveHours(_prev: FormState, fd: FormData): Promise<FormSta
   const buffer = Number(text(fd, "buffer"));
   if (![minNotice, maxAdvance, buffer].every(Number.isFinite)) return { error: "Check your booking settings." };
   const policyId = text(fd, "policy") || null;
+  const bookingMode = text(fd, "bookingMode") === "instant" ? "instant" : "request";
 
   const { error } = await supabase.rpc("set_my_weekly_hours", { p_blocks: blocks });
   if (error) return { error: error.code === "23P01" ? "Two blocks on the same day overlap." : SAVE_FAILED };
   const { error: settingsError } = await supabase
     .from("technician_profiles")
-    .update({ min_notice_minutes: minNotice, max_advance_days: maxAdvance, buffer_minutes: buffer, cancellation_policy_id: policyId })
+    .update({ min_notice_minutes: minNotice, max_advance_days: maxAdvance, buffer_minutes: buffer, cancellation_policy_id: policyId, booking_mode: bookingMode })
     .eq("id", tech.id);
   if (settingsError) return { error: "Your hours saved, but the booking settings didn't. Try again." };
   refresh();

@@ -1,5 +1,5 @@
 import "server-only";
-import type { BookingActor, BookingStatus, PaymentMethod, ServiceSnapshot } from "@pp/core";
+import type { BookingActor, BookingStatus, FeeSnapshot, PaymentKind, PaymentMethod, PaymentStatus, ServiceSnapshot } from "@pp/core";
 import { createClient } from "@/lib/supabase/server";
 
 export interface BookingDetailData {
@@ -32,6 +32,15 @@ export interface BookingDetailData {
   events: { id: string; from_status: BookingStatus | null; to_status: BookingStatus; actor: BookingActor; reason: string | null; created_at: string }[];
   hasOpenReport: boolean;
   timezone: string;
+  money: {
+    amount_due_cents: number;
+    paid_cents: number;
+    refunded_cents: number;
+    refund_due_cents: number | null;
+    balance_settled_at: string | null;
+    fee_snapshot: FeeSnapshot | null;
+    payments: { id: string; kind: PaymentKind; status: PaymentStatus; amount_cents: number; application_fee_cents: number; succeeded_at: string | null; created_at: string; reason: string | null }[];
+  };
 }
 
 export async function getBooking(id: string, viewerId: string): Promise<BookingDetailData | null> {
@@ -40,19 +49,22 @@ export async function getBooking(id: string, viewerId: string): Promise<BookingD
   const { data: b } = await supabase
     .from("bookings")
     .select(
-      "id, status, starts_at, ends_at, created_at, expires_at, service_id, location_id, service_snapshot, addons_snapshot, policy_snapshot, subtotal_cents, addons_cents, total_cents, deposit_cents, customer_notes, payment_mode, proposed_starts_at, proposed_by, cancel_reason, cancel_late, cancelled_by, customer_id, technician_id",
+      "id, status, starts_at, ends_at, created_at, expires_at, service_id, location_id, service_snapshot, addons_snapshot, policy_snapshot, subtotal_cents, addons_cents, total_cents, deposit_cents, customer_notes, payment_mode, proposed_starts_at, proposed_by, cancel_reason, cancel_late, cancelled_by, customer_id, technician_id, amount_due_cents, paid_cents, refunded_cents, refund_due_cents, balance_settled_at, fee_snapshot",
     )
     .eq("id", id)
     .maybeSingle();
   if (!b) return null;
   const side = b.customer_id === viewerId ? "customer" : "technician";
-  const [{ data: customer }, { data: tp }, { data: events }, address, payments, { data: reports }] = await Promise.all([
+  const [{ data: customer }, { data: tp }, { data: events }, address, payments, { data: reports }, { data: cardPayments }] = await Promise.all([
     supabase.from("users").select("first_name, last_name").eq("id", b.customer_id).maybeSingle(),
     supabase.from("technician_profiles").select("display_name, slug, user_id").eq("id", b.technician_id).maybeSingle(),
     supabase.from("booking_events").select("id, from_status, to_status, actor, reason, created_at").eq("booking_id", id).order("created_at"),
     b.location_id ? supabase.from("private_addresses").select("line1, line2, city, postal_code, access_notes").eq("location_id", b.location_id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("technician_payment_methods").select("kind, handle").eq("technician_id", b.technician_id),
     supabase.from("reports").select("id").eq("subject_type", "booking").eq("subject_id", id).eq("reporter_id", viewerId).in("status", ["open", "investigating"]),
+    b.payment_mode === "stripe"
+      ? supabase.from("payments").select("id, kind, status, amount_cents, application_fee_cents, succeeded_at, created_at, reason").eq("booking_id", id).neq("status", "cancelled").order("created_at")
+      : Promise.resolve({ data: [] }),
   ]);
   const snap = b.service_snapshot as ServiceSnapshot;
   const showAddress = side === "technician" || ["confirmed", "cancellation_requested"].includes(b.status);
@@ -90,6 +102,15 @@ export async function getBooking(id: string, viewerId: string): Promise<BookingD
     events: (events ?? []) as BookingDetailData["events"],
     hasOpenReport: Boolean(reports?.length),
     timezone: snap.timezone ?? "America/Los_Angeles",
+    money: {
+      amount_due_cents: b.amount_due_cents,
+      paid_cents: b.paid_cents,
+      refunded_cents: b.refunded_cents,
+      refund_due_cents: b.refund_due_cents,
+      balance_settled_at: b.balance_settled_at,
+      fee_snapshot: side === "technician" ? (b.fee_snapshot as FeeSnapshot | null) : null,
+      payments: (cardPayments ?? []) as BookingDetailData["money"]["payments"],
+    },
   };
 }
 

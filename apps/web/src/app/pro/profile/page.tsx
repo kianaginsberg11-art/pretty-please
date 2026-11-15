@@ -50,7 +50,10 @@ export default async function ProProfilePage({ searchParams }: { searchParams: P
           <Row href="/pro/profile/edit" label="Edit profile" detail="Photo, bio, specialty, school, social links" />
           <Row href="/pro/profile/areas" label="Where you work" detail="Service areas and your private address" />
           <Row href="/pro/profile/license" label="License or certificates" detail="Optional. Shown with a clear badge." />
-          <Row href="/pro/profile/payments" label="How clients pay you" detail="Venmo, Zelle, cash… shown after you confirm a booking" />
+          <Row href="/pro/payouts" label="Card payments and payouts" detail="Take cards in the app; Stripe pays out to your bank" />
+          <Row href="/pro/earnings" label="Earnings" detail="Card payments, refunds, fees and payouts" />
+          <Row href="/pro/profile/payments" label="Venmo, Zelle and cash" detail="Shown to clients who pay you directly" />
+          <Row href="/pro/subscription" label="Subscription" detail="Your free trial, plan and billing" />
           <Row href="/pro/bookings" label="All bookings" detail="Requests, upcoming and past appointments" />
         </ul>
       </div>

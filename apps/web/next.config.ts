@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabaseWs = supabase.replace(/^http/, "ws");
 const dev = process.env.NODE_ENV !== "production";
+// Card checkout, payout setup and the subscription billing pages are hosted by Stripe.
+// STRIPE_API_BASE is only set for automated tests against the local Stripe stand-in.
+const stripeHosts = ["https://checkout.stripe.com", "https://connect.stripe.com", process.env.STRIPE_API_BASE ? new URL(process.env.STRIPE_API_BASE).origin : ""].join(" ").trim();
 
 // Content Security Policy: only this site and the Supabase project. Inline scripts
 // are allowed because Next.js streams its hydration data inline.
@@ -14,8 +17,9 @@ const csp = [
   "font-src 'self' data:",
   `connect-src 'self' ${supabase} ${supabaseWs}`.trim(),
   "frame-ancestors 'none'",
-  // Sign-in with Google or Apple submits a form that redirects through Supabase to the provider.
-  `form-action 'self' ${supabase} https://accounts.google.com https://appleid.apple.com`.trim(),
+  // Sign-in with Google or Apple submits a form that redirects through Supabase to the provider;
+  // payment buttons redirect to Stripe's hosted pages.
+  `form-action 'self' ${supabase} https://accounts.google.com https://appleid.apple.com ${stripeHosts}`.trim(),
   "base-uri 'self'",
   "object-src 'none'",
 ].join("; ");

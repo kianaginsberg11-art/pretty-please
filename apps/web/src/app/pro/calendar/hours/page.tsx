@@ -21,7 +21,7 @@ export default async function HoursPage() {
       <PageTitle title="Weekly hours" subtitle="Add one or more blocks per day. Leave a day empty if you're unavailable." />
       <HoursEditor
         initial={(rules ?? []).map((r) => ({ weekday: r.weekday, start: r.start_time.slice(0, 5), end: r.end_time.slice(0, 5) === "23:59" ? "23:59" : r.end_time.slice(0, 5) }))}
-        settings={{ minNotice: tech.minNoticeMinutes, maxAdvance: tech.maxAdvanceDays, buffer: tech.bufferMinutes, policyId: tech.cancellationPolicyId ?? "" }}
+        settings={{ minNotice: tech.minNoticeMinutes, maxAdvance: tech.maxAdvanceDays, buffer: tech.bufferMinutes, policyId: tech.cancellationPolicyId ?? "", bookingMode: tech.bookingMode }}
         policies={[
           { value: "", label: `Pretty Please default (${policies?.find((p) => p.is_default)?.free_until_hours ?? 24} hours before)` },
           ...(policies ?? []).map((p) => ({ value: p.id, label: `${p.free_until_hours} hours before` })),
