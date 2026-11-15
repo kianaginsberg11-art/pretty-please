@@ -54,5 +54,5 @@ export async function moderateReview(reviewId: string, status: "published" | "hi
   if (error) return { error: msg(error), values: { note } };
   revalidatePath("/admin/reviews");
   revalidatePath("/t/[slug]", "page");
-  return { notice: status === "published" ? "Review restored." : status === "hidden" ? "Review hidden from the profile." : "Review removed." };
+  redirect(`/admin/reviews?tab=all&focus=${reviewId}&done=${status}`);
 }

@@ -33,7 +33,7 @@ interface Row {
   total: number;
 }
 
-export default async function AdminReviewsPage({ searchParams }: { searchParams: Promise<{ tab?: string; page?: string; focus?: string }> }) {
+export default async function AdminReviewsPage({ searchParams }: { searchParams: Promise<{ tab?: string; page?: string; focus?: string; done?: string }> }) {
   const sp = await searchParams;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? (sp.focus ? "all" : "reported");
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
@@ -45,6 +45,11 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
   return (
     <>
       <PageTitle title="Reviews" subtitle="Hide or remove reviews that break the rules. Every change is in the audit log." />
+      {sp.done ? (
+        <p role="status" className="mb-4 rounded-card border border-success/30 bg-[#E4F0E8] px-4 py-3 text-sm text-[#2C5A40]">
+          {sp.done === "published" ? "Review restored." : sp.done === "hidden" ? "Review hidden from the profile." : "Review removed."}
+        </p>
+      ) : null}
       <AdminTabs label="Review status" items={TABS.map((t) => ({ href: `/admin/reviews?tab=${t.key}`, label: t.label, active: t.key === tab }))} />
       {error ? (
         <p role="alert" className="text-sm text-danger">Couldn&apos;t load reviews.</p>
