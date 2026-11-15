@@ -60,8 +60,9 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
               key={s}
               className="text-[44px] font-medium sm:text-[64px] md:text-[84px]"
               style={{
-                // A fade from blush-strong into the blush tint: each line a little quieter.
-                color: `color-mix(in oklab, var(--pp-blush-strong) ${100 - i * 12}%, var(--pp-blush-tint))`,
+                // A fade from blush-strong toward the blush tint: each line a little quieter,
+                // never below 3:1 contrast for large text.
+                color: `color-mix(in oklab, var(--pp-blush-strong) ${100 - i * 4.5}%, var(--pp-blush-tint))`,
                 fontVariationSettings: `"SOFT" 100, "opsz" 144`,
                 fontStyle: i % 2 ? "italic" : "normal",
               }}

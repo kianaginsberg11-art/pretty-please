@@ -1,8 +1,8 @@
 # Setting up Pretty Please
 
 This gets you from an empty machine to the app running against your own Supabase
-project. Phase 1 needs five accounts: Supabase, a host (Vercel), an email sender,
-Google (for Google sign-in) and a geocoder. Only Supabase is needed to start.
+project. Phase 1 needs Supabase, a host (Vercel) and an email sender (Resend). Google and Apple
+sign-in are optional. Only Supabase is needed to start.
 
 ## 1. Run it locally (no accounts needed)
 
@@ -10,7 +10,7 @@ Google (for Google sign-in) and a geocoder. Only Supabase is needed to start.
 corepack enable          # gives you pnpm
 pnpm install
 pnpm test                # unit tests for booking rules and price math
-pnpm db:test             # applies every migration to a throwaway Postgres and runs 101 rule tests
+pnpm db:test             # applies every migration to a throwaway Postgres and runs 324 rule tests
 pnpm dev                 # http://localhost:3000
 ```
 
@@ -19,10 +19,18 @@ on a Mac, `apt install postgresql-16` on Linux). It never touches Supabase.
 
 Without Supabase keys the public pages render, but sign-up and every account page need them.
 
+For development data, run `supabase/seed-demo.sql` after `seed.sql`: four approved demo
+technicians with services, hours and reviews, plus two demo clients (password
+`demo-password-123`, emails `*@demo.prettyplease.test`). Demo accounts are flagged
+`users.is_demo` and left out of every admin metric. **Never run it in production.**
+
 ## 2. Create the Supabase project
 
 1. Create a project at supabase.com. Pick the US West region (closest to San Luis Obispo).
 2. **Database → Extensions:** confirm `btree_gist` and `pg_trgm` can be enabled (the first migration enables them).
+   Also enable **`pg_cron`** *before* pushing migrations: the booking migration then schedules
+   the 5-minute job (expire stale requests, complete finished bookings, queue reminders) inside
+   the database. Without it, the `/api/cron` route does the same work (see Deploy).
 3. Apply the schema with the Supabase CLI:
    ```bash
    npx supabase login
@@ -64,6 +72,19 @@ Admins can't be created from the app, by design.
 2. Add the variables from `.env.example` for Production and Preview.
 3. Set `NEXT_PUBLIC_SITE_URL` to the production URL.
 4. Optionally set `NEXT_PUBLIC_SUPPORT_EMAIL`; suspended members see it as the address to contact.
+5. **Scheduled jobs and email.** Set `CRON_SECRET` to a long random string. Something must call
+   `GET /api/cron` with `Authorization: Bearer $CRON_SECRET` every 5 minutes: it expires stale
+   requests, completes finished bookings, queues reminders, and sends notification emails.
+   Vercel Cron on the Pro plan can call it every 5 minutes (add a `crons` entry to `vercel.json`);
+   on the Hobby plan use pg_cron for the booking jobs plus any free uptime pinger (cron-job.org,
+   GitHub Actions) for the route, since email is only sent from the route.
+6. **Email.** Create a Resend account, verify your sending domain (SPF + DKIM), then set
+   `EMAIL_API_KEY` and `EMAIL_FROM`. (Any SMTP server works instead via `SMTP_URL`.) With neither
+   set, emails are only logged. People choose which optional emails they get under
+   Profile → Email notifications; booking emails always go out.
+7. **Realtime.** In Supabase → Database → Publications, check `supabase_realtime` includes
+   `messages` and `notifications` (the migrations add them when the publication exists). Threads
+   still refresh every few seconds without it.
 
 ## 5. Later integrations
 
@@ -72,8 +93,7 @@ Admins can't be created from the app, by design.
 | Any time | Google sign-in | Google Cloud → OAuth client (web), redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`. Paste the client ID/secret into Supabase → Auth → Providers → Google, then set `NEXT_PUBLIC_AUTH_PROVIDERS=google`. |
 | Any time | Apple sign-in | Needs an Apple Developer membership. Supabase → Auth → Providers → Apple, then add `apple` to `NEXT_PUBLIC_AUTH_PROVIDERS`. |
 | Before launch | Custom email sender | Supabase's built-in email is rate-limited and for testing only. Add your SMTP (Resend/Postmark) under Auth → SMTP Settings so confirmation and reset emails come from your domain. |
-| Milestone 6 | Geocoding | Mapbox or Google Places key, restricted to your domains → `GEOCODING_API_KEY`. |
-| Milestone 11 | Email | Resend or Postmark. Verify your sending domain (SPF + DKIM) → `EMAIL_API_KEY`, `EMAIL_FROM`. |
+| When you add a second city | Geocoding | Distance is measured from each college's coordinates today; a Mapbox or Google Places key (`GEOCODING_API_KEY`) would add "near me" and address search. |
 | Phase 2 | Stripe | Connect (Express) + Billing. Webhook to `/api/stripe/webhook` → `STRIPE_*` vars. |
 
 ## Where the rules live
@@ -100,3 +120,17 @@ Admins can't be created from the app, by design.
 | Report, setting, college and category changes are always audit-logged | `admin_update_report()`, `admin_set_setting()`, `private.audit_catalog_change()` |
 | Student Verified = confirmed email on the college's domain | `private.sync_student_verification` |
 | Age and terms confirmations can't be withdrawn | `protect_user_columns` trigger |
+| Open times respect hours, time off, notice, booking window, gaps and time zones | `get_available_slots()`, `private.slot_is_open()`; mirrored in `packages/core/src/availability.ts` |
+| Requests must land on an open time; two at once can't both win | `request_booking()` + `bookings_no_overlap` |
+| Only the technician answers; requests expire after 24 hours | `respond_to_booking()`, `run_booking_jobs()` |
+| Late cancellations are recorded from the policy frozen at booking | `cancel_booking()`, `policy_snapshot` |
+| A new time needs the other person's approval | `propose_reschedule()`, `respond_reschedule()` |
+| Issues within 7 days; admins settle disputes, audit-logged | `report_booking_issue()`, `admin_resolve_dispute()` |
+| Payment handles shown only on confirmed bookings | `technician_payment_methods` RLS |
+| Only people in a conversation read it; blocks and 20 messages a minute | `conversations`/`messages` RLS, `guard_message` |
+| Technicians message only clients who booked them | `start_conversation()` |
+| Reviews within 30 days of a completed booking; client ratings private | `submit_review()`, `rate_customer()`, `customer_ratings` RLS |
+| Hidden reviews leave profiles and ratings, audit-logged | `admin_set_review_status()`, `public_reviews`, `technician_stats` |
+| Each booking change notifies the right person once | `private.notify_booking_event` trigger |
+| Optional emails respect preferences; booking emails always sent | `private.email_allowed()`, `claim_notification_emails()` |
+| Only known analytics events; demo data never counted | `analytics_insert` policy, `flag_synthetic_event`, `users.is_demo` |

@@ -13,7 +13,7 @@ const RANGES = [
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 type K = Record<string, number | string | null>;
 
-const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
+const pct = (a: number, b: number) => (b && a <= b ? `${Math.round((a / b) * 100)}%` : "—");
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ range?: string; from?: string; to?: string; college?: string }> }) {
   const sp = await searchParams;

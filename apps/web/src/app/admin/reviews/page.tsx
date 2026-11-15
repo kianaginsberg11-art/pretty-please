@@ -58,8 +58,9 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
           {rows.map((r) => (
             <li key={r.id} className={`rounded-card border bg-surface p-4 md:p-5 ${r.id === sp.focus ? "border-blush-strong" : "border-line"}`}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-0.5 font-semibold" aria-label={`${r.rating} out of 5`}>
+                <span className="inline-flex items-center gap-0.5 font-semibold">
                   {Array.from({ length: r.rating }, (_, i) => <Star key={i} aria-hidden className="size-4 fill-current" />)}
+                  <span className="sr-only">{r.rating} out of 5 stars</span>
                 </span>
                 <Pill tone={r.status === "published" ? "neutral" : "warning"}>{r.status}</Pill>
                 {r.display_mode === "anonymous" ? <Pill tone="info">Anonymous on the profile</Pill> : null}

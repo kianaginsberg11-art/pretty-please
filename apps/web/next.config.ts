@@ -14,7 +14,8 @@ const csp = [
   "font-src 'self' data:",
   `connect-src 'self' ${supabase} ${supabaseWs}`.trim(),
   "frame-ancestors 'none'",
-  "form-action 'self'",
+  // Sign-in with Google or Apple submits a form that redirects through Supabase to the provider.
+  `form-action 'self' ${supabase} https://accounts.google.com https://appleid.apple.com`.trim(),
   "base-uri 'self'",
   "object-src 'none'",
 ].join("; ");

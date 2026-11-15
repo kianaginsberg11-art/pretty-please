@@ -266,7 +266,7 @@ export default async function TechnicianProfilePage({ params }: Params) {
                 {reviews.map((r) => (
                   <li key={r.id} className="rounded-card border border-line bg-surface p-4">
                     <p className="text-sm font-medium">{r.author_display}</p>
-                    <p className="mt-1 text-sm" aria-label={`${r.rating} out of 5 stars`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</p>
+                    <p className="mt-1 text-sm"><span aria-hidden>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span><span className="sr-only">{r.rating} out of 5 stars</span></p>
                     {r.body ? <p className="mt-2 text-[15px] leading-relaxed">{r.body}</p> : null}
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                       <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
