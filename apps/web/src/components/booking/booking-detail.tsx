@@ -52,7 +52,19 @@ const DONE: Record<string, string> = {
   rated: "Thanks. Your feedback is private to Pretty Please.",
 };
 
-export function BookingDetail({ d, reviewHref, done }: { d: BookingDetailData; reviewHref?: string | null; done?: string }) {
+export function BookingDetail({
+  d,
+  reviewHref,
+  reviewLabel = "Leave a review",
+  done,
+  extra,
+}: {
+  d: BookingDetailData;
+  reviewHref?: string | null;
+  reviewLabel?: string;
+  done?: string;
+  extra?: React.ReactNode;
+}) {
   const now = Date.now();
   const started = Date.parse(d.starts_at) <= now;
   const future = !started;
@@ -124,7 +136,8 @@ export function BookingDetail({ d, reviewHref, done }: { d: BookingDetailData; r
         <section aria-label="Actions" className="flex flex-col gap-3">
           {d.side === "technician" && d.status === "pending" ? <RespondControls id={d.id} clientName={d.customer.firstName} /> : null}
           {d.side === "technician" && d.status === "confirmed" && started ? <OutcomeControls id={d.id} /> : null}
-          {reviewHref ? <ButtonLink href={reviewHref} className="self-start">Leave a review</ButtonLink> : null}
+          {reviewHref ? <ButtonLink href={reviewHref} variant={reviewLabel === "Leave a review" ? "primary" : "secondary"} className="self-start">{reviewLabel}</ButtonLink> : null}
+          {extra}
           <div className="flex flex-wrap gap-2">
             {d.status === "confirmed" && future && !d.proposed_starts_at ? (
               <RescheduleControls id={d.id} serviceId={d.service_id} addonIds={d.addons.map((a) => a.id)} timezone={tz} />

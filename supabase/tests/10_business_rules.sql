@@ -146,10 +146,8 @@ commit;
 -- ---------------------------------------------------------------------------
 begin;
 select test.login('00000000-0000-0000-0000-0000000000a1');
-select test.throws($$
-  insert into public.reviews (booking_id, technician_id, customer_id, rating, confirmed_actual)
-  values ('00000000-0000-0000-0000-0000000b0001', '00000000-0000-0000-0000-00000000aaa1', '00000000-0000-0000-0000-0000000000a1', 5, true)
-$$, 'F: no review before the appointment is completed', '42501');
+select test.throws($$ select public.submit_review('00000000-0000-0000-0000-0000000b0001', 5, null, false, true) $$,
+                   'F: no review before the appointment is completed', '55000');
 commit;
 
 select set_config('pp.actor', 'technician', false);
@@ -158,23 +156,18 @@ select set_config('pp.actor', '', false);
 
 begin;
 select test.login('00000000-0000-0000-0000-0000000000c1');
-select test.throws($$
-  insert into public.reviews (booking_id, technician_id, customer_id, rating, confirmed_actual)
-  values ('00000000-0000-0000-0000-0000000b0001', '00000000-0000-0000-0000-00000000aaa1', '00000000-0000-0000-0000-0000000000c1', 1, true)
-$$, 'F: someone else cannot review your booking');
+select test.throws($$ select public.submit_review('00000000-0000-0000-0000-0000000b0001', 1, null, false, true) $$,
+                   'F: someone else cannot review your booking', 'P0002');
 commit;
 
 begin;
 select test.login('00000000-0000-0000-0000-0000000000a1');
-insert into public.reviews (booking_id, technician_id, customer_id, rating, body, display_mode, confirmed_actual)
-values ('00000000-0000-0000-0000-0000000b0001', '00000000-0000-0000-0000-00000000aaa1',
-        '00000000-0000-0000-0000-0000000000a1', 5, 'Loved my set!', 'anonymous', true);
+select public.submit_review('00000000-0000-0000-0000-0000000b0001', 5, 'Loved my set!', true, true);
 select test.ok(true, 'F: the customer reviews a completed booking');
-select test.throws($$
-  insert into public.reviews (booking_id, technician_id, customer_id, rating, confirmed_actual)
-  values ('00000000-0000-0000-0000-0000000b0001', '00000000-0000-0000-0000-00000000aaa1', '00000000-0000-0000-0000-0000000000a1', 4, true)
-$$, 'F: only one review per booking', '23505');
-select test.throws($$ update public.reviews set status = 'hidden' $$, 'F: reviewers cannot change moderation status', '42501');
+select test.throws($$ select public.submit_review('00000000-0000-0000-0000-0000000b0001', 4, null, false, true) $$,
+                   'F: only one review per booking', '23505');
+update public.reviews set status = 'hidden';
+select test.ok((select bool_and(status = 'published') from public.reviews), 'F: reviewers cannot change moderation status');
 commit;
 
 begin;

@@ -7,6 +7,7 @@ import { Avatar } from "@/components/pro/avatar";
 import { VerificationBadgeChip } from "@/components/ui/badges";
 import { FavoriteButton } from "@/components/discovery/favorite-button";
 import { getFavoriteIds } from "@/lib/discovery";
+import { formatDate } from "@/lib/format";
 import { getViewer } from "@/lib/auth";
 import { publicUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
@@ -45,7 +46,7 @@ async function load(slug: string) {
     supabase.from("social_links").select("kind, url").eq("technician_id", tp.id),
     supabase.from("service_locations").select("id, kind, public_label").eq("technician_id", tp.id).eq("is_active", true),
     supabase.from("technician_stats").select("review_count, avg_rating, completed_bookings, student_verified, identity_verified").eq("technician_id", tp.id).maybeSingle(),
-    supabase.from("public_reviews").select("id, rating, body, author_display, created_at").eq("technician_id", tp.id).order("created_at", { ascending: false }).limit(10),
+    supabase.from("public_reviews").select("id, rating, body, author_display, created_at, edited_at").eq("technician_id", tp.id).order("created_at", { ascending: false }).limit(20),
   ]);
   return {
     tp,
@@ -265,7 +266,17 @@ export default async function TechnicianProfilePage({ params }: Params) {
                     <p className="text-sm font-medium">{r.author_display}</p>
                     <p className="mt-1 text-sm" aria-label={`${r.rating} out of 5 stars`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</p>
                     {r.body ? <p className="mt-2 text-[15px] leading-relaxed">{r.body}</p> : null}
-                    <p className="mt-2"><VerificationBadgeChip kind="booking" /></p>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                      <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                        <VerificationBadgeChip kind="booking" />
+                        {formatDate(r.created_at)}{r.edited_at ? " · edited" : ""}
+                      </span>
+                      {viewer && !isOwner ? (
+                        <Link href={`/report?type=review&id=${r.id}`} className="inline-flex min-h-9 items-center text-xs text-ink-muted underline-offset-4 hover:underline">
+                          Report
+                        </Link>
+                      ) : null}
+                    </div>
                   </li>
                 ))}
               </ul>
