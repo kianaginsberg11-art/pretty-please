@@ -18,7 +18,7 @@ export function RolePill({ role }: { role: ActiveRole }) {
     <span
       className={clsx(
         "rounded-full px-2.5 py-1 text-xs font-semibold",
-        role === "technician" ? "bg-ink text-bg" : "bg-blush-tint text-blush-strong",
+        role === "technician" ? "bg-ink text-bg" : "bg-blush-tint text-[#93404f]",
       )}
     >
       {role === "technician" ? "Pro" : "Customer"}
