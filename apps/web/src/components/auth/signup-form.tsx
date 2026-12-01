@@ -56,7 +56,7 @@ export function SignupForm({ choice }: { choice: SignupChoice | null }) {
         inputMode="email"
         defaultValue={v.email}
         error={e.email}
-        hint="Use your college email to get a Student Verified badge."
+        hint="Students: sign up with your school email (like @calpoly.edu or @cuesta.edu) and your profile gets a Student Verified badge."
       />
       <TextField label="Password" name="password" type="password" autoComplete="new-password" error={e.password} hint="At least 8 characters." />
       <div className="flex flex-col gap-1 pt-1">
