@@ -30,7 +30,7 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
 
   const d = parsed.data;
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data: created, error } = await supabase.auth.signUp({
     email: d.email,
     password: d.password,
     options: {
@@ -50,6 +50,9 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
     if (error.status === 429) return { error: "Too many attempts. Wait a minute and try again.", values };
     return { error: "We couldn't create your account. Check your details and try again.", values };
   }
+  // When email confirmation is switched off in Supabase, the new account is signed
+  // in straight away, so skip the "check your email" screen.
+  if (created.session) redirect("/onboarding");
   // Same screen whether or not the email already had an account, so sign-up
   // can't be used to discover who is registered.
   redirect(`/signup/check-email?email=${encodeURIComponent(d.email)}`);
