@@ -12,7 +12,7 @@ export function OnboardingFrame({
 }: {
   step: OnboardingStep;
   roles: readonly AppRole[];
-  title: string;
+  title: React.ReactNode;
   subtitle?: string;
   children: ReactNode;
 }) {
