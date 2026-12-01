@@ -204,9 +204,9 @@ rollback;
 begin;
 select test.login('00000000-0000-0000-0000-0000000004a1');
 insert into public.colleges (name, short_name, slug, city, state, email_domains)
-values ('Cuesta College', 'Cuesta', 'cuesta', 'San Luis Obispo', 'CA', '{cuesta.edu}');
+values ('Allan Hancock College', 'Hancock', 'hancock', 'Santa Maria', 'CA', '{hancockcollege.edu}');
 update public.service_categories set is_active = false where slug = (select slug from public.service_categories order by sort_order limit 1);
-select test.ok((select count(*) = 1 from public.admin_audit_logs where action = 'colleges.insert' and after ->> 'name' = 'Cuesta College'),
+select test.ok((select count(*) = 1 from public.admin_audit_logs where action = 'colleges.insert' and after ->> 'name' = 'Allan Hancock College'),
                'adding a college is audited with the new row');
 select test.ok((select count(*) = 1 from public.admin_audit_logs where action = 'service_categories.update'
                   and before ->> 'is_active' = 'true' and after ->> 'is_active' = 'false'),

@@ -4,7 +4,11 @@
 
 insert into public.colleges (name, short_name, slug, city, state, lat, lng, email_domains, is_active)
 values ('California Polytechnic State University, San Luis Obispo', 'Cal Poly SLO', 'cal-poly-slo',
-        'San Luis Obispo', 'CA', 35.3050, -120.6625, '{calpoly.edu}', true)
+        'San Luis Obispo', 'CA', 35.3050, -120.6625, '{calpoly.edu}', true),
+       ('Cuesta College', 'Cuesta', 'cuesta',
+        'San Luis Obispo', 'CA', 35.3297, -120.7410, '{cuesta.edu,my.cuesta.edu}', true),
+       ('San Luis Obispo Beauty College', 'SLO Beauty College', 'slo-beauty-college',
+        'San Luis Obispo', 'CA', 35.2706, -120.6628, '{}', true)
 on conflict (slug) do nothing;
 
 insert into public.service_categories (name, slug, icon, sort_order) values
