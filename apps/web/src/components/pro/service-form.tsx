@@ -145,7 +145,7 @@ export function ServiceForm({
         <button
           type="button"
           onClick={() => setAddons((xs) => [...xs, { name: "", price: "", minutes: "0" }])}
-          className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full px-3 text-sm font-medium text-blush-strong hover:bg-blush-tint/50"
+          className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-none px-3 text-sm font-medium text-blush-strong hover:bg-blush-tint/50"
         >
           <Plus aria-hidden className="size-4" />
           Add an add-on

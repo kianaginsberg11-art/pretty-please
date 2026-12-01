@@ -25,7 +25,7 @@ export function BookingList({ rows, hrefBase, who }: { rows: (BookingRow & { who
                 </span>
                 <span className="mt-1.5 flex flex-wrap gap-1.5">
                   <StatusPill status={b.status} />
-                  {b.proposed_starts_at && b.status === "confirmed" ? <span className="rounded-full bg-[#E3ECF3] px-2.5 py-1 text-xs font-medium text-[#2D4F69]">New time suggested</span> : null}
+                  {b.proposed_starts_at && b.status === "confirmed" ? <span className="rounded-none bg-[#E3ECF3] px-2.5 py-1 text-xs font-medium text-[#2D4F69]">New time suggested</span> : null}
                 </span>
               </span>
               <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-muted" />

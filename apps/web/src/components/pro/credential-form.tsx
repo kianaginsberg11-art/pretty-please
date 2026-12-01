@@ -29,7 +29,7 @@ export function CredentialForm() {
         <label htmlFor="document" className="text-sm font-medium">
           Photo or PDF of the document (optional)
         </label>
-        <input id="document" name="document" type="file" accept="image/*,application/pdf" className="text-sm file:mr-3 file:min-h-11 file:rounded-full file:border file:border-line file:bg-surface file:px-4 file:font-medium" />
+        <input id="document" name="document" type="file" accept="image/*,application/pdf" className="text-sm file:mr-3 file:min-h-11 file:rounded-none file:border file:border-line file:bg-surface file:px-4 file:font-medium" />
         {e.document ? <p className="text-sm text-danger">{e.document}</p> : <p className="text-xs text-ink-muted">Private. Helps us verify it faster.</p>}
       </div>
       <CheckboxField name="isPublic" defaultChecked>

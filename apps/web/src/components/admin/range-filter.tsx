@@ -40,7 +40,7 @@ export function RangeFilter({
           {colleges.map((c) => <option key={c.id} value={c.id}>{c.short_name ?? c.name}</option>)}
         </select>
       </label>
-      <button type="submit" className="h-11 rounded-full bg-ink px-5 text-sm font-medium text-bg">Update</button>
+      <button type="submit" className="h-11 rounded-none bg-ink px-5 text-sm font-medium text-bg">Update</button>
     </form>
   );
 }

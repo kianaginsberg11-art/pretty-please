@@ -60,7 +60,7 @@ export function FavoriteButton({
           });
         }}
       >
-        <Heart aria-hidden className={clsx("size-5", optimistic ? "fill-blush-strong text-blush-strong" : "text-ink")} />
+        <Heart aria-hidden className={clsx("size-5", optimistic ? "fill-accent text-accent" : "text-ink")} />
       </button>
       {error ? (
         <span role="alert" className="absolute top-12 right-0 z-10 w-48 rounded-lg bg-ink px-3 py-2 text-xs text-bg">

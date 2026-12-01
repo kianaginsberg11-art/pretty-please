@@ -48,7 +48,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                 href={`/admin/applications?tab=${t.key}`}
                 aria-current={t.key === active.key ? "page" : undefined}
                 className={clsx(
-                  "block whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium",
+                  "block whitespace-nowrap rounded-none px-3.5 py-2 text-sm font-medium",
                   t.key === active.key ? "bg-ink text-bg" : "text-ink-muted hover:text-ink",
                 )}
               >

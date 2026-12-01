@@ -70,7 +70,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
             className="h-12 w-full min-w-0 rounded-xl border border-line bg-surface pr-4 pl-10 text-[16px] focus:border-blush-strong focus:outline-none"
           />
         </div>
-        <button type="submit" className="h-12 shrink-0 rounded-full bg-ink px-5 text-sm font-medium text-bg">
+        <button type="submit" className="h-12 shrink-0 rounded-none bg-ink px-5 text-sm font-medium text-bg">
           Search
         </button>
       </form>

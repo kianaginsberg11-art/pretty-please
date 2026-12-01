@@ -65,7 +65,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
                       {addonCount ? ` · ${addonCount} add-on${addonCount > 1 ? "s" : ""}` : ""}
                     </span>
                   </Link>
-                  {s.is_active ? null : <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-muted">Paused</span>}
+                  {s.is_active ? null : <span className="rounded-none bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-muted">Paused</span>}
                   <form action={setServiceActive.bind(null, s.id, !s.is_active)}>
                     <InlineSubmit className="text-ink hover:bg-surface-muted">{s.is_active ? "Pause" : "Resume"}</InlineSubmit>
                   </form>

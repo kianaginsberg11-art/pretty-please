@@ -147,7 +147,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {SORTS.filter((s) => s.value !== "distance" || home).map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
           </label>
-          <button type="submit" className="h-12 w-full shrink-0 rounded-full bg-ink px-6 text-sm font-medium text-bg sm:w-auto">
+          <button type="submit" className="h-12 w-full shrink-0 rounded-none bg-ink px-6 text-sm font-medium text-bg sm:w-auto">
             Show results
           </button>
         </div>
@@ -157,7 +157,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <ul className="flex flex-wrap gap-2" aria-label="Active filters">
           {chips.map((c) => (
             <li key={c.key}>
-              <Link href={href({ [c.key]: undefined, page: undefined })} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm hover:bg-surface-muted">
+              <Link href={href({ [c.key]: undefined, page: undefined })} className="inline-flex min-h-9 items-center gap-1.5 rounded-none border border-line bg-surface px-3 text-sm hover:bg-surface-muted">
                 {c.label}
                 <X aria-hidden className="size-3.5" />
                 <span className="sr-only">(remove filter)</span>

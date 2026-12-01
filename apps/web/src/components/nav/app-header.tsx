@@ -17,8 +17,8 @@ export function RolePill({ role }: { role: ActiveRole }) {
   return (
     <span
       className={clsx(
-        "rounded-full px-2.5 py-1 text-xs font-semibold",
-        role === "technician" ? "bg-ink text-bg" : "bg-blush-tint text-[#93404f]",
+        "rounded-none px-2.5 py-1 text-xs font-semibold",
+        role === "technician" ? "bg-ink text-bg" : "border border-[#E3C3B9] bg-blush-tint text-accent-text",
       )}
     >
       {role === "technician" ? "Pro" : "Customer"}
@@ -43,7 +43,7 @@ export function AppHeader({
   const other = OTHER_ROLE[role];
   const switchLabel = other === "technician" ? "Switch to Pro" : "Switch to booking";
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b-[3px] border-[#B9786A] bg-bg/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 md:px-8">
         <Wordmark href={signedIn ? HOME_BY_ROLE[role] : "/"} />
         {signedIn ? <RolePill role={role} /> : null}
@@ -57,13 +57,13 @@ export function AppHeader({
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  "whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                  "whitespace-nowrap rounded-none px-3.5 py-2 text-sm font-medium transition-colors",
                   active ? "bg-surface text-ink ring-1 ring-line" : "text-ink-muted hover:text-ink",
                 )}
               >
                 {label}
                 {label === "Inbox" && badges.inbox ? (
-                  <span className="ml-1.5 rounded-full bg-blush-strong px-1.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+                  <span className="ml-1.5 rounded-none bg-blush-strong px-1.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">
                     {badges.inbox}
                     <span className="sr-only"> unread</span>
                   </span>
@@ -75,7 +75,7 @@ export function AppHeader({
 
         <div className="ml-auto flex items-center gap-1">
           {community ? (
-            <span className="hidden items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm text-ink-muted xl:inline-flex">
+            <span className="hidden items-center gap-1 whitespace-nowrap rounded-none px-3 py-2 text-sm text-ink-muted xl:inline-flex">
               <MapPin aria-hidden className="size-4" />
               {community}
             </span>
@@ -86,7 +86,7 @@ export function AppHeader({
                 <form action={switchRole.bind(null, other)}>
                   <button
                     type="submit"
-                    className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted"
+                    className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-none px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted"
                   >
                     <Repeat2 aria-hidden className="size-4" />
                     <span className="hidden sm:inline">{switchLabel}</span>
@@ -109,7 +109,7 @@ export function AppHeader({
             </>
           ) : (
             <>
-              <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface-muted">
+              <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="whitespace-nowrap rounded-none px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface-muted">
                 Log in
               </Link>
               <Link href="/onboarding/role" className={buttonClass("primary", "md", "whitespace-nowrap px-4")}>

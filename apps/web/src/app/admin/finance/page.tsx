@@ -104,7 +104,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             <ul className="flex flex-wrap gap-2">
               {SUBSCRIPTION_STATUSES.map((st) => (
                 <li key={st}>
-                  <Link href={`/admin/subscriptions?status=${st}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm hover:bg-surface-muted">
+                  <Link href={`/admin/subscriptions?status=${st}`} className="inline-flex min-h-11 items-center gap-2 rounded-none border border-line bg-surface px-4 text-sm hover:bg-surface-muted">
                     {SUBSCRIPTION_STATUS_LABEL[st]} <span className="font-semibold tabular-nums">{subs[st] ?? 0}</span>
                   </Link>
                 </li>

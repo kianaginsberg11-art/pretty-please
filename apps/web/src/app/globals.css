@@ -12,13 +12,25 @@
   --color-blush: var(--pp-blush);
   --color-blush-strong: var(--pp-blush-strong);
   --color-blush-tint: var(--pp-blush-tint);
+  --color-accent: var(--pp-accent);
+  --color-accent-text: var(--pp-accent-text);
   --color-success: var(--pp-success);
   --color-warning: var(--pp-warning);
   --color-danger: var(--pp-danger);
   --color-info: var(--pp-info);
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Source Serif 4 Variable", Georgia, serif;
+  --font-display: "Source Serif 4 Variable", Georgia, serif;
+
+  /* Sharp, editorial corners everywhere; rounded-full stays round for avatars and dots. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
 
   --radius-card: var(--pp-radius-md);
   --radius-sheet: var(--pp-radius-lg);
@@ -33,13 +45,11 @@
     background: var(--pp-bg);
     color: var(--pp-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
     outline: 2px solid var(--pp-blush-strong);
     outline-offset: 2px;
-    border-radius: 4px;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -59,4 +69,51 @@
   .pb-tabbar {
     padding-bottom: 0;
   }
+}
+
+/* iMessage-style bubbles: rounded even though the rest of the app is square. */
+.imsg {
+  position: relative;
+  isolation: isolate;
+  border-radius: 18px;
+}
+.imsg-me {
+  background: #3b2a20;
+  color: #fff;
+}
+.imsg-them {
+  background: #e9e9eb;
+  color: #2b2a2e;
+}
+.imsg-tail::before,
+.imsg-tail::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 20px;
+  z-index: -1;
+}
+.imsg-me.imsg-tail::before {
+  right: -7px;
+  width: 20px;
+  background: #3b2a20;
+  border-bottom-left-radius: 16px 14px;
+}
+.imsg-me.imsg-tail::after {
+  right: -26px;
+  width: 26px;
+  background: var(--pp-bg);
+  border-bottom-left-radius: 10px;
+}
+.imsg-them.imsg-tail::before {
+  left: -7px;
+  width: 20px;
+  background: #e9e9eb;
+  border-bottom-right-radius: 16px 14px;
+}
+.imsg-them.imsg-tail::after {
+  left: -26px;
+  width: 26px;
+  background: var(--pp-bg);
+  border-bottom-right-radius: 10px;
 }

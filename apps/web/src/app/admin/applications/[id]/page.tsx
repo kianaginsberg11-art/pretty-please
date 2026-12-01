@@ -71,7 +71,7 @@ export default async function ReviewApplicationPage({ params }: { params: Promis
         <div className="flex min-w-0 flex-col gap-6">
           <section aria-label="Checklist" className="flex flex-wrap gap-2">
             {CHECKLIST_KEYS.map((k) => (
-              <span key={k} className={clsx("inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm", check[k] ? "bg-[#E4F0E8] text-[#2C5A40]" : "bg-[#FBEDEF] text-[#8A2635]")}>
+              <span key={k} className={clsx("inline-flex items-center gap-1 rounded-none px-3 py-1 text-sm", check[k] ? "bg-[#E4F0E8] text-[#2C5A40]" : "bg-[#FBEDEF] text-[#8A2635]")}>
                 {check[k] ? <Check aria-hidden className="size-3.5" /> : <X aria-hidden className="size-3.5" />}
                 {CHECK_LABEL[k]}
               </span>

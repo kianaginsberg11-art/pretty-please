@@ -16,7 +16,7 @@ export function StarInput({ name = "rating", initial, error, label }: { name?: s
       <legend className="mb-2 font-medium">{label}</legend>
       <div className="flex items-center gap-1" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className="cursor-pointer rounded-full p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blush-strong" onMouseEnter={() => setHover(n)}>
+          <label key={n} className="cursor-pointer rounded-none p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blush-strong" onMouseEnter={() => setHover(n)}>
             <input type="radio" name={name} value={n} checked={value === n} onChange={() => setValue(n)} className="sr-only" />
             <Star aria-hidden className={clsx("size-9", n <= shown ? "fill-blush-strong text-blush-strong" : "text-line")} strokeWidth={1.5} />
             <span className="sr-only">{n} {n === 1 ? "star" : "stars"}, {WORDS[n]}</span>

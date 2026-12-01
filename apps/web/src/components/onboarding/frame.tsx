@@ -29,7 +29,7 @@ export function OnboardingFrame({
             </p>
             <div className="mt-2 flex gap-1.5" aria-hidden>
               {steps.map((s, i) => (
-                <span key={s} className={`h-1 flex-1 rounded-full ${i <= index ? "bg-blush-strong" : "bg-line"}`} />
+                <span key={s} className={`h-1 flex-1 rounded-none ${i <= index ? "bg-accent" : "bg-line"}`} />
               ))}
             </div>
           </div>

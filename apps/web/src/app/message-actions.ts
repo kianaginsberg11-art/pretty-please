@@ -62,3 +62,50 @@ export async function setMessageHidden(messageId: string, hidden: boolean, conve
   await supabase.rpc("admin_set_message_hidden", { p_message_id: messageId, p_hidden: hidden });
   revalidatePath(`/admin/conversations/${conversationId}`);
 }
+
+const GROUP_MAX = 100;
+
+/**
+ * Sends the same message privately to everyone you've booked with (clients) or every
+ * client who has booked you (technicians). Each person gets it in their own
+ * conversation; replies come back one by one.
+ */
+export async function sendGroupMessage(side: "customer" | "technician", body: string): Promise<{ sent?: number; failed?: number; error?: string }> {
+  const viewer = await requireViewer(side === "customer" ? "/inbox" : "/pro/inbox");
+  const text = body.trim();
+  if (!text) return { error: "Write a message first." };
+  if (text.length > MAX) return { error: "Messages can be up to 4,000 characters." };
+  const supabase = await createClient();
+  let targets: string[] = [];
+  if (side === "customer") {
+    const { data } = await supabase.from("bookings").select("technician_id").eq("customer_id", viewer.id).limit(1000);
+    targets = [...new Set((data ?? []).map((b) => b.technician_id as string))];
+  } else {
+    const { data: tp } = await supabase.from("technician_profiles").select("id").eq("user_id", viewer.id).maybeSingle();
+    if (!tp) return { error: "Set up your Pro profile first." };
+    const { data } = await supabase.from("bookings").select("customer_id").eq("technician_id", tp.id).limit(1000);
+    targets = [...new Set((data ?? []).map((b) => b.customer_id as string))];
+  }
+  if (!targets.length) return { error: side === "customer" ? "You haven't booked anyone yet." : "No clients have booked you yet." };
+  if (targets.length > GROUP_MAX) targets = targets.slice(0, GROUP_MAX);
+  let sent = 0;
+  let failed = 0;
+  for (const t of targets) {
+    const { data: convId, error } = await supabase.rpc(
+      "start_conversation",
+      side === "customer" ? { p_technician_id: t } : { p_customer_id: t },
+    );
+    if (error || !convId) {
+      if (error?.message?.startsWith("Confirm your email")) return { error: "Confirm your email address before sending messages." };
+      failed++;
+      continue;
+    }
+    const { error: insErr } = await supabase.from("messages").insert({ conversation_id: convId as string, sender_id: viewer.id, body: text });
+    if (insErr) failed++;
+    else sent++;
+  }
+  if (sent) await track("message_sent", { length_bucket: "group", recipients: sent }, viewer.id);
+  revalidatePath("/inbox", "layout");
+  revalidatePath("/pro/inbox", "layout");
+  return { sent, failed };
+}

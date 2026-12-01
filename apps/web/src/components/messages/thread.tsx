@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { Flag, MoreHorizontal, Send } from "lucide-react";
+import { ArrowUp, Flag, MoreHorizontal } from "lucide-react";
 import { clsx } from "clsx";
 import { fetchMessages, sendMessage, setBlocked, type ThreadMessage } from "@/app/message-actions";
 import { createClient } from "@/lib/supabase/client";
@@ -121,35 +121,51 @@ export function Thread({
         ) : null}
       </div>
 
-      <ol className="flex flex-1 flex-col gap-1.5" aria-label={`Messages with ${otherName}`} aria-live="polite">
+      <ol className="flex flex-1 flex-col" aria-label={`Messages with ${otherName}`} aria-live="polite">
         {messages.length === 0 ? <li className="py-10 text-center text-sm text-ink-muted">Say hi to {otherName}. Ask about designs, timing or prices.</li> : null}
-        {messages.map((m) => {
+        {messages.map((m, i) => {
           const mine = m.sender_id === me;
           const day = dayOf(m.created_at);
           const showDay = day !== lastDay;
           lastDay = day;
+          const next = messages[i + 1];
+          const prev = messages[i - 1];
+          const tail = !next || (next.sender_id === me) !== mine || dayOf(next.created_at) !== day;
+          const gap = i > 0 && !showDay && prev && (prev.sender_id === me) !== mine;
+          const lastMine = mine && !messages.slice(i + 1).some((x) => x.sender_id === me);
           return (
-            <li key={m.id} className="flex flex-col">
-              {showDay ? <span className="my-3 self-center text-xs font-medium text-ink-muted">{day}</span> : null}
-              <div className={clsx("max-w-[80%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap break-words", mine ? "self-end rounded-br-md bg-blush-strong text-white" : "self-start rounded-bl-md border border-line bg-surface")}>
-                <span className="sr-only">{mine ? "You" : otherName}: </span>
+            <li key={m.id} className={clsx("flex flex-col", gap ? "mt-2.5" : "mt-0.5")}>
+              {showDay ? (
+                <span className="my-3 self-center text-[11px] text-ink-muted">
+                  <b className="font-semibold">{day}</b> {clockOf(m.created_at)}
+                </span>
+              ) : null}
+              <div
+                title={clockOf(m.created_at)}
+                className={clsx(
+                  "imsg max-w-[75%] px-3 py-[7px] text-[16px] leading-[1.3] whitespace-pre-wrap break-words",
+                  mine ? "imsg-me self-end" : "imsg-them self-start",
+                  tail && "imsg-tail",
+                )}
+              >
+                <span className="sr-only">{mine ? "You" : otherName}, {clockOf(m.created_at)}: </span>
                 {m.body}
               </div>
-              <span className={clsx("mt-0.5 text-[11px] text-ink-muted", mine ? "self-end" : "self-start")}>{clockOf(m.created_at)}</span>
+              {lastMine ? <span className="mt-0.5 mr-1 self-end text-[11px] text-ink-muted">Delivered</span> : null}
             </li>
           );
         })}
         <div ref={end} />
       </ol>
 
-      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] mt-4 border-t border-line bg-bg pt-3 pb-2 lg:bottom-0">
+      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] mt-4 bg-bg/95 pt-3 pb-2 backdrop-blur lg:bottom-0">
         {closed ? (
           <p className="rounded-card bg-surface-muted px-4 py-3 text-sm text-ink-muted">
             {blocked ? `You blocked ${otherName}. Unblock them to send messages.` : "Messaging isn't available in this conversation."}
           </p>
         ) : (
           <form
-            className="flex items-end gap-2"
+            className="flex items-end gap-2 rounded-[22px] border border-[#D9D9DE] bg-surface py-1 pr-1 pl-4"
             onSubmit={(e) => {
               e.preventDefault();
               send();
@@ -168,11 +184,11 @@ export function Thread({
                   send();
                 }
               }}
-              placeholder={`Message ${otherName}`}
-              className="max-h-40 min-h-12 flex-1 resize-none rounded-2xl border border-line bg-surface px-4 py-3 text-[16px] focus:border-blush-strong focus:outline-none"
+              placeholder="Pretty Please Message"
+              className="max-h-40 min-h-9 flex-1 resize-none bg-transparent py-1.5 text-[16px] focus:outline-none"
             />
-            <button type="submit" disabled={pending || !draft.trim()} aria-label="Send" className="grid size-12 shrink-0 place-items-center rounded-full bg-blush-strong text-white disabled:opacity-40">
-              <Send aria-hidden className="size-5" />
+            <button type="submit" disabled={pending || !draft.trim()} aria-label="Send" className="mb-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-blush-strong text-white disabled:bg-[#C9C9CE]">
+              <ArrowUp aria-hidden className="size-4" strokeWidth={2.6} />
             </button>
           </form>
         )}

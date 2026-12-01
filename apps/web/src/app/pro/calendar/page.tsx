@@ -128,9 +128,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <section aria-labelledby="cal-title" className="min-w-0">
         <PageTitle title="Calendar" />
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Calendar view" className="inline-flex rounded-full border border-line bg-surface p-1">
+          <nav aria-label="Calendar view" className="inline-flex rounded-none border border-line bg-surface p-1">
             {(["day", "week", "month"] as const).map((v) => (
-              <Link key={v} href={href(v, anchor)} aria-current={v === view ? "page" : undefined} className={clsx("min-h-9 content-center rounded-full px-4 text-sm font-medium capitalize", v === view ? "bg-ink text-bg" : "text-ink-muted hover:text-ink")}>
+              <Link key={v} href={href(v, anchor)} aria-current={v === view ? "page" : undefined} className={clsx("min-h-9 content-center rounded-none px-4 text-sm font-medium capitalize", v === view ? "bg-ink text-bg" : "text-ink-muted hover:text-ink")}>
                 {v}
               </Link>
             ))}
@@ -139,7 +139,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <Link href={href(view, prev)} aria-label={`Previous ${view}`} className="grid size-11 place-items-center rounded-full hover:bg-surface-muted"><ChevronLeft aria-hidden className="size-5" /></Link>
             <h2 id="cal-title" className="min-w-0 px-1 text-center font-semibold">{title}</h2>
             <Link href={href(view, next)} aria-label={`Next ${view}`} className="grid size-11 place-items-center rounded-full hover:bg-surface-muted"><ChevronRight aria-hidden className="size-5" /></Link>
-            {anchor !== today ? <Link href={href(view, today)} className="ml-1 min-h-9 content-center rounded-full border border-line px-3 text-sm font-medium">Today</Link> : null}
+            {anchor !== today ? <Link href={href(view, today)} className="ml-1 min-h-9 content-center rounded-none border border-line px-3 text-sm font-medium">Today</Link> : null}
           </div>
         </div>
 

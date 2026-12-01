@@ -28,7 +28,7 @@ export function ReportForm({ reportId, status }: { reportId: string; status: Rep
           {options.map((o) => (
             <label
               key={o.value}
-              className="flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm has-[:checked]:border-blush-strong has-[:checked]:bg-blush-tint/50"
+              className="flex min-h-10 cursor-pointer items-center gap-2 rounded-none border border-line bg-surface px-3.5 text-sm has-[:checked]:border-blush-strong has-[:checked]:bg-blush-tint/50"
             >
               <input type="radio" name="status" value={o.value} checked={choice === o.value} onChange={() => setChoice(o.value)} className="size-4 accent-[var(--pp-blush-strong)]" />
               {o.label}

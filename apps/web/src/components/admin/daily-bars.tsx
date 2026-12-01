@@ -33,7 +33,7 @@ export function DailyBars({ title, rows, unit }: { title: string; rows: { day: s
               {r.value ? (
                 <path
                   d={`M${x},${H - pad.bottom} V${y + Math.min(4, bh)} q0,-${Math.min(4, bh)} ${Math.min(4, bar / 2)},-${Math.min(4, bh)} H${x + bar - Math.min(4, bar / 2)} q${Math.min(4, bar / 2)},0 ${Math.min(4, bar / 2)},${Math.min(4, bh)} V${H - pad.bottom} Z`}
-                  fill="#A84D5D"
+                  fill="#3B2A20"
                   pointerEvents="none"
                 />
               ) : null}

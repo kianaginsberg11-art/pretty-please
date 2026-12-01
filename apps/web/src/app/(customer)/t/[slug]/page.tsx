@@ -213,7 +213,7 @@ export default async function TechnicianProfilePage({ params }: Params) {
                         <div className="flex shrink-0 flex-col items-end gap-1.5">
                           <p className="text-right font-semibold">{formatPrice(s.price_cents, s.price_type as PriceType)}</p>
                           {canBook ? (
-                            <Link href={`/book/${slug}?service=${s.id}`} className="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-sm font-medium hover:border-blush-strong" aria-label={`Book ${s.title}`}>
+                            <Link href={`/book/${slug}?service=${s.id}`} className="inline-flex min-h-9 items-center rounded-none border border-line px-3 text-sm font-medium hover:border-blush-strong" aria-label={`Book ${s.title}`}>
                               Book
                             </Link>
                           ) : null}
@@ -223,7 +223,7 @@ export default async function TechnicianProfilePage({ params }: Params) {
                       {addons.length ? (
                         <ul className="mt-2 flex flex-wrap gap-1.5">
                           {addons.map((a) => (
-                            <li key={a.id} className="rounded-full bg-surface-muted px-2.5 py-1 text-xs text-ink">
+                            <li key={a.id} className="rounded-none bg-surface-muted px-2.5 py-1 text-xs text-ink">
                               {a.name} +{formatCents(a.price_cents)}
                             </li>
                           ))}
@@ -350,7 +350,7 @@ export default async function TechnicianProfilePage({ params }: Params) {
                 const Icon = SOCIAL_ICON[kind];
                 return (
                   <li key={l.url}>
-                    <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-muted">
+                    <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-11 items-center gap-2 rounded-none border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-muted">
                       <Icon aria-hidden className="size-4" />
                       {SOCIAL_LABEL[kind]}
                     </a>
@@ -362,7 +362,7 @@ export default async function TechnicianProfilePage({ params }: Params) {
           {live && !isOwner ? (
             <Link
               href={`/report?type=technician&id=${tp.id}`}
-              className="inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 text-sm text-ink-muted hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-2 self-start rounded-none px-2 text-sm text-ink-muted hover:text-ink"
             >
               <Flag aria-hidden className="size-4" />
               Report this profile

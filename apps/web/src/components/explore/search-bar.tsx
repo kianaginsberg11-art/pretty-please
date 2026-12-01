@@ -14,7 +14,7 @@ export function SearchBar({ defaultValue = "" }: { defaultValue?: string }) {
         type="search"
         defaultValue={defaultValue}
         placeholder="Search nails, lashes, makeup, or technicians..."
-        className="h-13 w-full rounded-full border border-line bg-surface pr-4 pl-12 text-[15px] text-ink placeholder:text-ink-muted/80 focus:border-blush-strong focus:outline-none"
+        className="h-13 w-full rounded-none border border-line bg-surface pr-4 pl-12 text-[15px] text-ink placeholder:text-ink-muted/80 focus:border-blush-strong focus:outline-none"
       />
     </form>
   );

@@ -104,7 +104,7 @@ export function HoursEditor({
                     const startIdx = Math.min(TIMES.indexOf(start) + 2, TIMES.length - 1);
                     setBlocks((bs) => [...bs, { weekday: day, start, end: END_TIMES[Math.min(startIdx + 5, END_TIMES.length - 1)]! }]);
                   }}
-                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full px-2 text-sm font-medium text-blush-strong hover:bg-blush-tint/50"
+                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-none px-2 text-sm font-medium text-blush-strong hover:bg-blush-tint/50"
                 >
                   <Plus aria-hidden className="size-4" />
                   {dayBlocks.length ? "Add more hours" : "Add hours"}

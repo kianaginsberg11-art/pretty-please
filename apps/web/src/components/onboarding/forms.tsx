@@ -110,7 +110,7 @@ export function PreferencesForm({
               <label
                 key={c.id}
                 className={clsx(
-                  "cursor-pointer rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium",
+                  "cursor-pointer rounded-none border border-line bg-surface px-4 py-2.5 text-sm font-medium",
                   "has-[:checked]:border-blush-strong has-[:checked]:bg-blush-tint has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blush-strong",
                 )}
               >
@@ -141,7 +141,7 @@ export function PreferencesForm({
       </form>
       {returnTo ? null : (
         <form action={skipStep.bind(null, "preferences")}>
-          <button type="submit" className="min-h-11 w-full rounded-full text-sm font-medium text-ink-muted hover:text-ink">
+          <button type="submit" className="min-h-11 w-full rounded-none text-sm font-medium text-ink-muted hover:text-ink">
             Skip for now
           </button>
         </form>

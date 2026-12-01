@@ -54,7 +54,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
             key={p.key}
             href={`/pro/earnings?period=${p.key}`}
             aria-current={p.key === period.key ? "page" : undefined}
-            className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium ${p.key === period.key ? "border-ink bg-ink text-white" : "border-line bg-surface hover:bg-surface-muted"}`}
+            className={`min-h-11 rounded-none border px-4 py-2 text-sm font-medium ${p.key === period.key ? "border-ink bg-ink text-white" : "border-line bg-surface hover:bg-surface-muted"}`}
           >
             {p.label}
           </Link>

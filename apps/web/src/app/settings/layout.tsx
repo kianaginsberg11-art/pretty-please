@@ -14,7 +14,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
       </div>
       <Link
         href={PROFILE_BY_ROLE[viewer.activeRole]}
-        className="mt-6 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-medium text-ink-muted hover:text-ink"
+        className="mt-6 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-none px-2 text-sm font-medium text-ink-muted hover:text-ink"
       >
         <ChevronLeft aria-hidden className="size-4" />
         Back to profile

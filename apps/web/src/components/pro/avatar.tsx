@@ -17,7 +17,7 @@ export function Avatar({ path, name, size = 64, className }: { path: string | nu
   ) : (
     <span
       aria-hidden
-      className={clsx("grid shrink-0 place-items-center rounded-full bg-blush-tint font-display font-semibold text-blush-strong", className)}
+      className={clsx("grid shrink-0 place-items-center rounded-full bg-[#E8D9C4] font-display font-semibold text-[#4A3426]", className)}
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {initials || "?"}

@@ -31,7 +31,7 @@ export function PhotoUpload({ current }: { current: React.ReactNode }) {
       <div className="flex items-center gap-4">
         {current}
         <div>
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blush-strong">
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-none border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blush-strong">
             <Camera aria-hidden className="size-4" />
             {pending ? "Uploading…" : "Choose a photo"}
             <input

@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 md:px-8">
           <Wordmark href="/admin" />
-          <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-bg">Admin</span>
+          <span className="rounded-none bg-ink px-2.5 py-1 text-xs font-semibold text-bg">Admin</span>
         </div>
       </header>
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 md:grid-cols-[200px_1fr] md:gap-10 md:px-8 md:py-10">

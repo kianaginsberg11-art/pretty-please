@@ -53,7 +53,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: { searchP
             key={t.label}
             href={t.key ? `/admin/subscriptions?status=${t.key}` : "/admin/subscriptions"}
             aria-current={t.key === status ? "page" : undefined}
-            className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium ${t.key === status ? "border-ink bg-ink text-white" : "border-line bg-surface hover:bg-surface-muted"}`}
+            className={`min-h-11 rounded-none border px-4 py-2 text-sm font-medium ${t.key === status ? "border-ink bg-ink text-white" : "border-line bg-surface hover:bg-surface-muted"}`}
           >
             {t.label}
           </Link>
@@ -70,7 +70,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: { searchP
                     <Link href={`/admin/users/${r.user_id}`} className="font-medium underline-offset-4 hover:underline">{r.display_name}</Link>
                     <p className="truncate text-sm text-ink-muted">{r.email}</p>
                   </div>
-                  <span className="rounded-full bg-surface-muted px-3 py-1 text-sm font-medium">{SUBSCRIPTION_STATUS_LABEL[r.status]}</span>
+                  <span className="rounded-none bg-surface-muted px-3 py-1 text-sm font-medium">{SUBSCRIPTION_STATUS_LABEL[r.status]}</span>
                 </div>
                 <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
                   <div><dt className="text-ink-muted">Trial ends</dt><dd>{formatDate(r.trial_ends_at)}{r.status === "trialing" ? ` (${daysLeft(r.trial_ends_at)}d)` : ""}{r.trial_extended_days ? ` · +${r.trial_extended_days}d` : ""}</dd></div>

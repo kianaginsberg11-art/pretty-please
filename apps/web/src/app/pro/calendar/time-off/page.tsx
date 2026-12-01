@@ -35,7 +35,7 @@ export default async function TimeOffPage() {
           <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
             {rows.map((r) => (
               <li key={r.id} className="flex items-center gap-3 px-4 py-3">
-                <span className={`h-10 w-1 shrink-0 rounded-full ${r.kind === "blocked" ? "bg-ink-muted/40" : "bg-success"}`} aria-hidden />
+                <span className={`h-10 w-1 shrink-0 rounded-none ${r.kind === "blocked" ? "bg-ink-muted/40" : "bg-success"}`} aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{r.kind === "blocked" ? "Time off" : "Extra hours"}</p>
                   <p className="text-sm text-ink-muted">

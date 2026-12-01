@@ -41,7 +41,7 @@ export default async function PortfolioPage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={publicUrl("portfolio", imgs[0]?.storage_path) ?? ""} alt={item.title ?? "Portfolio photo"} className="aspect-[4/5] w-full object-cover" />
                   {imgs.length > 1 ? (
-                    <span className="absolute top-2 right-2 rounded-full bg-ink/75 px-2 py-0.5 text-xs font-medium text-white">{imgs.length} photos</span>
+                    <span className="absolute top-2 right-2 rounded-none bg-ink/75 px-2 py-0.5 text-xs font-medium text-white">{imgs.length} photos</span>
                   ) : null}
                 </div>
                 <div className="flex items-start gap-2 p-3">

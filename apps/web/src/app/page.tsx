@@ -16,7 +16,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 md:px-8 md:pt-8">
         <Wordmark />
-        <Link href="/login" className="rounded-full px-4 py-2 text-sm font-medium text-ink hover:bg-surface-muted">
+        <Link href="/login" className="rounded-none px-4 py-2 text-sm font-medium text-ink hover:bg-surface-muted">
           Log in
         </Link>
       </header>

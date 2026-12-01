@@ -87,3 +87,21 @@ begin
     end loop;
   end loop;
 end $$;
+
+-- Supabase Auth can't read NULL token columns, so logging in as a demo account would
+-- fail with "Database error querying schema". Fill them with empty strings, as Auth does
+-- for people who sign up normally. Only touches columns this Auth version has.
+do $$
+declare
+  c text;
+begin
+  for c in
+    select column_name from information_schema.columns
+     where table_schema = 'auth' and table_name = 'users'
+       and column_name in ('confirmation_token', 'recovery_token', 'email_change_token_new', 'email_change_token_current',
+                           'email_change', 'phone_change', 'phone_change_token', 'reauthentication_token')
+  loop
+    execute format('update auth.users set %1$I = coalesce(%1$I, %2$L) where email like %3$L', c, '', '%@demo.prettyplease.test');
+  end loop;
+end
+$$;

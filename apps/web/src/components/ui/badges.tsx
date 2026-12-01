@@ -30,7 +30,7 @@ export function VerificationBadgeChip({ kind }: { kind: VerificationBadge }) {
     <span
       title={meaning}
       className={clsx(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-none border px-2.5 py-1 text-xs font-medium",
         muted ? "border-line text-ink-muted" : "border-blush/60 bg-blush-tint text-ink",
       )}
     >
@@ -53,7 +53,7 @@ export function StatusPill({ status }: { status: BookingStatus }) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center rounded-none px-2.5 py-1 text-xs font-medium",
         toneClass[BOOKING_STATUS_TONE[status]],
       )}
     >

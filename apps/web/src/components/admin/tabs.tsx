@@ -19,13 +19,13 @@ export function AdminTabs({ label, items }: { label: string; items: TabItem[] })
               href={t.href}
               aria-current={t.active ? "page" : undefined}
               className={clsx(
-                "flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium",
+                "flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-none px-3.5 text-sm font-medium",
                 t.active ? "bg-ink text-bg" : "text-ink-muted hover:text-ink",
               )}
             >
               {t.label}
               {t.count ? (
-                <span className={clsx("rounded-full px-1.5 text-xs tabular-nums", t.active ? "bg-bg/20" : "bg-blush-tint text-blush-strong")}>
+                <span className={clsx("rounded-none px-1.5 text-xs tabular-nums", t.active ? "bg-bg/20" : "bg-blush-tint text-blush-strong")}>
                   {t.count}
                 </span>
               ) : null}
@@ -44,7 +44,7 @@ export function Pager({ page, pageSize, total, hrefFor }: { page: number; pageSi
   return (
     <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-3 text-sm">
       {page > 1 ? (
-        <Link href={hrefFor(page - 1)} className="min-h-11 content-center rounded-full border border-line bg-surface px-4 font-medium">
+        <Link href={hrefFor(page - 1)} className="min-h-11 content-center rounded-none border border-line bg-surface px-4 font-medium">
           Previous
         </Link>
       ) : (
@@ -54,7 +54,7 @@ export function Pager({ page, pageSize, total, hrefFor }: { page: number; pageSi
         Page {page} of {pages}
       </span>
       {page < pages ? (
-        <Link href={hrefFor(page + 1)} className="min-h-11 content-center rounded-full border border-line bg-surface px-4 font-medium">
+        <Link href={hrefFor(page + 1)} className="min-h-11 content-center rounded-none border border-line bg-surface px-4 font-medium">
           Next
         </Link>
       ) : (
@@ -73,5 +73,5 @@ const PILL = {
 } as const;
 
 export function Pill({ tone = "neutral", children }: { tone?: keyof typeof PILL; children: React.ReactNode }) {
-  return <span className={clsx("inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", PILL[tone])}>{children}</span>;
+  return <span className={clsx("inline-flex items-center whitespace-nowrap rounded-none px-2.5 py-0.5 text-xs font-medium", PILL[tone])}>{children}</span>;
 }

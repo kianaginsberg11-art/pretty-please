@@ -1,26 +1,29 @@
 /*
  * Pretty Please design tokens (web). Keep in sync with src/index.ts.
  * Contrast: --pp-ink and --pp-ink-muted pass WCAG AA on --pp-bg;
- * white text passes AA on --pp-blush-strong. --pp-blush is for fills only.
+ * white text passes AA on --pp-blush-strong (espresso). --pp-blush (blush nude) is for fills only.
+ * --pp-accent (rose brown) is for hearts, progress and the header rule.
  */
 :root {
-  --pp-bg: #fbf7f3;
+  --pp-bg: #faf9f5;
   --pp-surface: #ffffff;
-  --pp-surface-muted: #f5efe9;
+  --pp-surface-muted: #f6e7e2;
   --pp-ink: #2b2a2e;
   --pp-ink-muted: #6b6670;
-  --pp-border: #e8dfd7;
-  --pp-blush: #e8b4b8;
-  --pp-blush-strong: #a84d5d;
-  --pp-blush-tint: #f8e6e7;
+  --pp-border: #f0e4e0;
+  --pp-blush: #e3c3b9;
+  --pp-blush-strong: #3b2a20;
+  --pp-blush-tint: #f6e7e2;
+  --pp-accent: #a86a5c;
+  --pp-accent-text: #7a4436;
   --pp-success: #3f7d5a;
   --pp-warning: #b7791f;
   --pp-danger: #b23a48;
   --pp-info: #3f6c8f;
 
-  --pp-radius-sm: 8px;
-  --pp-radius-md: 12px;
-  --pp-radius-lg: 16px;
+  --pp-radius-sm: 0px;
+  --pp-radius-md: 0px;
+  --pp-radius-lg: 0px;
 
   --pp-shadow-float: 0 4px 24px rgb(43 42 46 / 0.08);
 }

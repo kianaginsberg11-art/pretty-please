@@ -98,7 +98,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
       <section aria-labelledby="plan-title" className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="plan-title" className="text-lg font-semibold">Your plan</h2>
-          <span className={`rounded-full px-3 py-1 text-sm font-medium ${TONE[sub.status]}`}>{SUBSCRIPTION_STATUS_LABEL[sub.status]}</span>
+          <span className={`rounded-none px-3 py-1 text-sm font-medium ${TONE[sub.status]}`}>{SUBSCRIPTION_STATUS_LABEL[sub.status]}</span>
         </div>
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div><dt className="text-ink-muted">Free trial started</dt><dd className="font-medium">{exact(sub.trial_started_at)}</dd></div>

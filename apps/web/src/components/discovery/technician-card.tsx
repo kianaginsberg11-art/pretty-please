@@ -58,7 +58,7 @@ export function TechnicianCard({
                 <span className="sr-only">{` average from ${t.review_count} ${t.review_count === 1 ? "review" : "reviews"}`}</span>
               </span>
             ) : (
-              <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">New</span>
+              <span className="rounded-none bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">New</span>
             )}
             {t.from_price_cents !== null ? <span>From {formatCents(t.from_price_cents)}</span> : null}
           </p>

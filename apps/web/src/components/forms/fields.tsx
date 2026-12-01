@@ -216,7 +216,7 @@ export function keepChoice(event: FormEvent<HTMLFormElement>) {
 export function InlineSubmit({ children, pendingLabel, className }: { children: ReactNode; pendingLabel?: string; className?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={clsx("min-h-11 rounded-full px-3 text-sm font-medium disabled:opacity-50", className)}>
+    <button type="submit" disabled={pending} className={clsx("min-h-11 rounded-none px-3 text-sm font-medium disabled:opacity-50", className)}>
       {pending ? (pendingLabel ?? "…") : children}
     </button>
   );
