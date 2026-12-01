@@ -6,6 +6,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Pretty Please", template: "%s · Pretty Please" },
   description: "Discover and book beauty services around your campus.",
+  applicationName: "Pretty Please",
+  appleWebApp: { capable: true, title: "Pretty Please", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
